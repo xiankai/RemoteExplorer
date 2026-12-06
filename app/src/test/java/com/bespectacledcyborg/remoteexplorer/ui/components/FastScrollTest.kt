@@ -1,5 +1,7 @@
 package com.bespectacledcyborg.remoteexplorer.ui.components
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -106,5 +108,15 @@ class FastScrollTest {
         assertEquals(0.5f, thumbFraction(first = 50, visible = 10, total = 110))
         assertEquals(1f, thumbFraction(first = 100, visible = 10, total = 110))
         assertEquals(1f, thumbFraction(first = 105, visible = 5, total = 110))
+    }
+
+    @Test
+    fun `a tall thumb keeps the system back swipe everywhere but its middle`() {
+        assertEquals(Rect(0f, 476f, 70f, 596f), gestureExclusionFor(IntSize(70, 1072), maxLengthPx = 120f))
+    }
+
+    @Test
+    fun `a short thumb is excluded whole`() {
+        assertEquals(Rect(0f, 0f, 70f, 100f), gestureExclusionFor(IntSize(70, 100), maxLengthPx = 120f))
     }
 }

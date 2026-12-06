@@ -1,5 +1,7 @@
 package com.bespectacledcyborg.remoteexplorer.ui.components
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 
 internal data class Section(val index: Int, val group: String, val label: String)
@@ -43,4 +45,10 @@ internal fun fastScrollTarget(fraction: Float, total: Int, sections: List<Sectio
     val index = (fraction.coerceIn(0f, 1f) * (total - 1)).roundToInt()
     val section = sectionAt(sections, index) ?: return FastScrollTarget(index, null)
     return FastScrollTarget(section.index, section.label)
+}
+
+internal fun gestureExclusionFor(thumb: IntSize, maxLengthPx: Float): Rect {
+    val length = minOf(thumb.height.toFloat(), maxLengthPx)
+    val top = (thumb.height - length) / 2f
+    return Rect(0f, top, thumb.width.toFloat(), top + length)
 }
