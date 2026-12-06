@@ -68,12 +68,14 @@ fun rememberExternalLauncher(explorerViewModel: ExplorerViewModel): (name: Strin
         val intent = viewIntent(name, explorerViewModel.getUrl(path))
         scope.launch {
             intent.startingAt(explorerViewModel.playbackStart(canonical))
+            playingConnectionId = canonical.connectionId
+            playingPath = canonical.path
             try {
                 player.launch(intent)
-                playingConnectionId = canonical.connectionId
-                playingPath = canonical.path
                 ExternalPlaybackService.start(context, name)
             } catch (e: ActivityNotFoundException) {
+                playingConnectionId = null
+                playingPath = null
                 context.noAppFor(intent.type)
             }
         }
