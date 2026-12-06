@@ -53,6 +53,7 @@ import com.bespectacledcyborg.remoteexplorer.data.db.LocalTagWithMetadata
 import com.bespectacledcyborg.remoteexplorer.data.db.SettingsEntity
 import com.bespectacledcyborg.remoteexplorer.data.db.ThumbnailStatus
 import com.bespectacledcyborg.remoteexplorer.data.db.ViewTotals
+import com.bespectacledcyborg.remoteexplorer.data.views.PlaybackStart
 import com.bespectacledcyborg.remoteexplorer.data.views.ViewRecorder
 import com.bespectacledcyborg.remoteexplorer.data.tagPrefix
 import com.bespectacledcyborg.remoteexplorer.data.isPseudoFolder
@@ -463,13 +464,20 @@ class ExplorerViewModel(
         _isRefreshing.update { false }
     }
 
+    fun canonicalIdentity(path: String): FileIdentity {
+        val connectionId = _connection.value?.id
+            ?: throw IllegalStateException("Constructing a URL when connectionId is null")
+        return pairingRepository.current().canonicalize(connectionId, path)
+    }
+
+    suspend fun playbackStart(canonical: FileIdentity): PlaybackStart = viewRecorder.playbackStart(canonical)
+
+    fun recordStoppedAt(canonical: FileIdentity, positionMillis: Long, durationMillis: Long) {
+        viewModelScope.launch { viewRecorder.recordStoppedAt(canonical, positionMillis, durationMillis) }
+    }
+
     fun getUrl(path: String, thumbnail: Boolean = false): String {
-        val connectionId =
-            _connection.value?.id
-                ?: throw IllegalStateException(
-                    "Constructing a URL when connectionId is null"
-                )
-        val canonical = pairingRepository.current().canonicalize(connectionId, path)
+        val canonical = canonicalIdentity(path)
         return constructUrl(
             canonical.connectionId, canonical.path, serverRepository.urlToken, thumbnail,
         )

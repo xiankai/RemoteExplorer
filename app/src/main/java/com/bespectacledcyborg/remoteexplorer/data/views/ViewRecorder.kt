@@ -107,6 +107,17 @@ class ViewRecorder(
         return result
     }
 
+    suspend fun recordStoppedAt(canonical: FileIdentity, positionMillis: Long, durationMillis: Long) {
+        if (positionMillis < 0 || durationMillis <= 0) return
+        val (parent, name) = split(canonical.path)
+        dao.recordStoppedAt(canonical.connectionId, parent, name, positionMillis, durationMillis)
+    }
+
+    suspend fun playbackStart(canonical: FileIdentity): PlaybackStart {
+        val (parent, name) = split(canonical.path)
+        return PlaybackStart.of(dao.get(canonical.connectionId, parent, name))
+    }
+
     /** Each tag-list entry's totals, keyed by its canonical, else its tag. */
     suspend fun tagTotals(): Map<String, ViewTotals> =
         dao.tagTotals().associate { it.groupKey to it.totals() }

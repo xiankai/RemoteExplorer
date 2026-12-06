@@ -75,6 +75,29 @@ class ViewRecorderTest {
     }
 
     @Test
+    fun `where a video stopped decides where the next play starts`() = runTest {
+        val clip = FileIdentity(1, "Clips/a.mp4")
+        assertEquals(PlaybackStart.PlayerDecides, recorder.playbackStart(clip))
+
+        recorder.recordStoppedAt(clip, 42_000, 100_000)
+        assertEquals(PlaybackStart.At(42_000), recorder.playbackStart(clip))
+
+        recorder.recordStoppedAt(clip, 100_000, 100_000)
+        assertEquals(PlaybackStart.FromStart, recorder.playbackStart(clip))
+        assertEquals(0, db.fileViewDao().get(1, "Clips", "a.mp4")!!.openCount)
+    }
+
+    @Test
+    fun `a stop with no duration keeps the last good one`() = runTest {
+        val clip = FileIdentity(1, "Clips/a.mp4")
+        recorder.recordStoppedAt(clip, 42_000, 100_000)
+
+        recorder.recordStoppedAt(clip, 5_000, 0)
+
+        assertEquals(PlaybackStart.At(42_000), recorder.playbackStart(clip))
+    }
+
+    @Test
     fun `a late sitting is one viewing day, and the next starts at noon`() = runTest {
         now = jst(2026, 9, 30, 23); recorder.recordOpen(beach)
         now = jst(2026, 10, 1, 2); recorder.recordOpen(beach)
