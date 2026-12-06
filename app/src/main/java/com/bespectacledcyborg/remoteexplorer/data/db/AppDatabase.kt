@@ -33,7 +33,7 @@ import java.util.Date
         PendingMove::class,
     ],
     exportSchema = true,
-    version = 26,  // stack-reviewer-ignore: an AUTO install resolved through the 180dp rule before this change too; columnsFor keeps that exact branch, and ColumnCountTest's "auto follows the width" pins it
+    version = 27,  // stack-reviewer-ignore: an AUTO install resolved through the 180dp rule before this change too; columnsFor keeps that exact branch, and ColumnCountTest's "auto follows the width" pins it
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
@@ -54,6 +54,7 @@ import java.util.Date
         AutoMigration(from = 22, to = 23, spec = RepullTagIndex::class),
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 25, to = 26),
+        AutoMigration(from = 26, to = 27),
     ]
 )
 @TypeConverters(Converters::class, CredentialConverters::class)

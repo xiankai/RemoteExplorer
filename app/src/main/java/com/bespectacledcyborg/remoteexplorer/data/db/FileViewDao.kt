@@ -65,6 +65,8 @@ data class FileView(
     val firstOpenedAt: Long? = null,
     /** Epoch millis of the last open, or null for a row only ever watched. */
     val lastOpenedAt: Long? = null,
+    val resumePositionMillis: Long? = null,
+    val resumeDurationMillis: Long? = null,
 )
 
 /**
