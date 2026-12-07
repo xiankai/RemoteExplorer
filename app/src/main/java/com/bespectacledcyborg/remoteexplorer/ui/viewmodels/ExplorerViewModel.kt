@@ -61,6 +61,7 @@ import com.bespectacledcyborg.remoteexplorer.data.createdAt
 import com.bespectacledcyborg.remoteexplorer.data.newestAdditionsPath
 import com.bespectacledcyborg.remoteexplorer.data.tasks.ScanTagsWorker
 import com.bespectacledcyborg.remoteexplorer.ui.components.IconType
+import com.bespectacledcyborg.remoteexplorer.ui.screens.ShownSide
 import com.bespectacledcyborg.remoteexplorer.utils.NaturalOrder
 import com.bespectacledcyborg.remoteexplorer.utils.Utils
 import com.bespectacledcyborg.remoteexplorer.utils.Utils.constructUrl
@@ -503,10 +504,10 @@ class ExplorerViewModel(
         _filter.update { extensions }
     }
 
-    private val _sideFilter = MutableStateFlow<EntrySide?>(null)
-    val sideFilterState: StateFlow<EntrySide?> = _sideFilter.asStateFlow()
-    fun filterBySide(side: EntrySide?) {
-        _sideFilter.update { side }
+    private val _shownSide = MutableStateFlow(ShownSide.BOTH)
+    val shownSideState: StateFlow<ShownSide> = _shownSide.asStateFlow()
+    fun showSide(side: ShownSide) {
+        _shownSide.update { side }
     }
 
     private val currentListingHasSubfolders: Flow<Boolean> =
@@ -766,7 +767,7 @@ class ExplorerViewModel(
 
     init {
         viewModelScope.launch {
-            showsSidesState.collect { shows -> if (!shows) _sideFilter.value = null }
+            showsSidesState.collect { shows -> if (!shows) _shownSide.value = ShownSide.BOTH }
         }
     }
 

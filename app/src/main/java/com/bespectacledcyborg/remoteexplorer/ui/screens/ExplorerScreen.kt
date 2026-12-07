@@ -93,7 +93,7 @@ fun ExplorerScreen(
             explorerViewModel.listingViewsState,
             explorerViewModel.groupModeState,
             explorerViewModel.listingCreatedState,
-            explorerViewModel.sideFilterState,
+            explorerViewModel.shownSideState,
             explorerViewModel.entrySidesState,
         ) { values ->
             @Suppress("UNCHECKED_CAST")
@@ -107,7 +107,7 @@ fun ExplorerScreen(
             val views = values[5] as Map<String, ViewTotals>
             val groupMode = values[6] as GroupMode
             val listingCreated = values[7] as ListingCreated
-            val side = values[8] as EntrySide?
+            val side = values[8] as ShownSide
             @Suppress("UNCHECKED_CAST")
             val sides = values[9] as Map<String, EntrySide>
             val created = listingCreated.byPath
