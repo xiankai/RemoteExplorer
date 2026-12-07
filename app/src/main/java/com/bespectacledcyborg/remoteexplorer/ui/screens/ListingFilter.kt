@@ -20,19 +20,15 @@ fun List<LocalFile>.keepingTypes(
     return filter { it.type == FileType.FOLDER || iconTypeOf(it.filename) in types }
 }
 
-fun List<LocalFile>.onSide(side: EntrySide?, sides: Map<String, EntrySide>): List<LocalFile> {
-    if (side == null) return this
-    return filter { sides[it.fullPath()] == side }
+enum class ShownSide(val missing: EntrySide?, val label: String, val whereabouts: String) {
+    SD_CARD(EntrySide.NAS_ONLY, "On the SD card", "on the SD card"),
+    CLOUD(EntrySide.TABLET_ONLY, "On the NAS", "on the NAS"),
+    BOTH(null, "Both", "anywhere"),
 }
 
-fun EntrySide.label(): String = when (this) {
-    EntrySide.NAS_ONLY -> "NAS only"
-    EntrySide.TABLET_ONLY -> "On this tablet only"
-}
-
-private fun EntrySide.whereabouts(): String = when (this) {
-    EntrySide.NAS_ONLY -> "only on the NAS"
-    EntrySide.TABLET_ONLY -> "only on this tablet"
+fun List<LocalFile>.onSide(shown: ShownSide, sides: Map<String, EntrySide>): List<LocalFile> {
+    val missing = shown.missing ?: return this
+    return filter { sides[it.fullPath()] != missing }
 }
 
 fun List<LocalFile>.matchingSearch(search: String): List<LocalFile> {
@@ -45,14 +41,14 @@ fun emptyResultMessage(
     types: List<IconType>,
     folderIsEmpty: Boolean,
     resultIsEmpty: Boolean,
-    side: EntrySide? = null,
+    side: ShownSide = ShownSide.BOTH,
 ): String? {
     if (folderIsEmpty || !resultIsEmpty) return null
     val kinds = types.joinToString(" or ") { it.name.lowercase() }
     return when {
-        side != null && search.isEmpty() && kinds.isEmpty() -> "Nothing here is ${side.whereabouts()}"
-        side != null && search.isEmpty() -> "No $kinds here is ${side.whereabouts()}"
-        side != null -> "Nothing ${side.whereabouts()} matches \"$search\""
+        side != ShownSide.BOTH && search.isEmpty() && kinds.isEmpty() -> "Nothing here is ${side.whereabouts}"
+        side != ShownSide.BOTH && search.isEmpty() -> "No $kinds here is ${side.whereabouts}"
+        side != ShownSide.BOTH -> "Nothing ${side.whereabouts} matches \"$search\""
         search.isNotEmpty() && kinds.isNotEmpty() -> "No $kinds matches \"$search\""
         search.isNotEmpty() -> "Nothing matches \"$search\""
         kinds.isNotEmpty() -> "No $kinds here"

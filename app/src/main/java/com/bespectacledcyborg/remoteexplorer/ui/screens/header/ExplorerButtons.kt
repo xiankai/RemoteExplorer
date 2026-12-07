@@ -8,16 +8,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.SdCard
 import androidx.compose.material.icons.filled.Sell
+import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.bespectacledcyborg.remoteexplorer.ui.components.IconType
 import com.bespectacledcyborg.remoteexplorer.ui.components.columnCountLabel
@@ -35,11 +42,8 @@ import com.bespectacledcyborg.remoteexplorer.ui.components.columnsChosen
 import com.bespectacledcyborg.remoteexplorer.ui.components.columnsLabel
 import com.bespectacledcyborg.remoteexplorer.ui.components.screenWidthDp
 import com.bespectacledcyborg.remoteexplorer.ui.viewmodels.ExplorerViewModel
-import com.bespectacledcyborg.remoteexplorer.data.EntrySide
+import com.bespectacledcyborg.remoteexplorer.ui.screens.ShownSide
 import com.bespectacledcyborg.remoteexplorer.data.SortType
-import com.bespectacledcyborg.remoteexplorer.ui.screens.label
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.RadioButton
 import com.bespectacledcyborg.remoteexplorer.data.newestAdditionsPath
 import com.bespectacledcyborg.remoteexplorer.data.tagPrefix
 
@@ -126,9 +130,13 @@ fun ExplorerButtons(
         )
     })
 
-    val selectedFilters by explorerViewModel.filterState.collectAsState()
-    val selectedSide by explorerViewModel.sideFilterState.collectAsState()
     val showsSides by explorerViewModel.showsSidesState.collectAsState()
+    if (showsSides) {
+        val shownSide by explorerViewModel.shownSideState.collectAsState()
+        SideToggle(current = shownSide, onSelect = explorerViewModel::showSide)
+    }
+
+    val selectedFilters by explorerViewModel.filterState.collectAsState()
     var selectingFilters by remember { mutableStateOf(false) }
     val filters = listOf(
         IconType.IMAGE, IconType.VIDEO, IconType.AUDIO, IconType.TEXT
@@ -175,26 +183,6 @@ fun ExplorerButtons(
                     onClick = onCheckedChange(iconType),
                 )
             }
-
-            if (showsSides) {
-                HorizontalDivider()
-                EntrySide.entries.forEach { side ->
-                    val toggle = { explorerViewModel.filterBySide(if (selectedSide == side) null else side) }
-                    DropdownMenuItem(
-                        text = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                RadioButton(selectedSide == side, toggle)  // stack-reviewer-ignore: the same wiring as the type-filter Checkbox rows above; a tap lands on either the radio or the row, never both, so it toggles once
-                                Text(side.label())
-                            }
-                        },
-                        onClick = toggle,
-                    )
-                }
-            }
         }
     }
 
@@ -220,4 +208,26 @@ fun ExplorerButtons(
             )
         }
     }
+}
+
+@Composable
+private fun SideToggle(current: ShownSide, onSelect: (ShownSide) -> Unit) {
+    SingleChoiceSegmentedButtonRow {
+        ShownSide.entries.forEachIndexed { index, side ->
+            SegmentedButton(
+                selected = current == side,
+                onClick = { onSelect(side) },
+                shape = SegmentedButtonDefaults.itemShape(index, ShownSide.entries.size),
+                icon = {},
+            ) {
+                Icon(side.icon(), contentDescription = side.label)
+            }
+        }
+    }
+}
+
+private fun ShownSide.icon(): ImageVector = when (this) {
+    ShownSide.SD_CARD -> Icons.Filled.SdCard
+    ShownSide.CLOUD -> Icons.Filled.Cloud
+    ShownSide.BOTH -> Icons.Filled.SyncAlt
 }

@@ -78,29 +78,31 @@ class ListingFilterTest {
     }
 
     @Test
-    fun `an empty side filter says which side it was looking for`() {
+    fun `an empty side view says which side it was looking for`() {
         assertEquals(
-            "Nothing here is only on the NAS",
-            emptyResultMessage("", emptyList(), false, true, EntrySide.NAS_ONLY),
+            "Nothing here is on the SD card",
+            emptyResultMessage("", emptyList(), false, true, ShownSide.SD_CARD),
         )
         assertEquals(
-            "No image here is only on this tablet",
-            emptyResultMessage("", listOf(IconType.IMAGE), false, true, EntrySide.TABLET_ONLY),
+            "No image here is on the NAS",
+            emptyResultMessage("", listOf(IconType.IMAGE), false, true, ShownSide.CLOUD),
         )
         assertEquals(
-            "Nothing only on the NAS matches \"clip\"",
-            emptyResultMessage("clip", emptyList(), false, true, EntrySide.NAS_ONLY),
+            "Nothing on the SD card matches \"clip\"",
+            emptyResultMessage("clip", emptyList(), false, true, ShownSide.SD_CARD),
         )
     }
 
     @Test
-    fun `the side filter keeps only entries on that side`() {
+    fun `each side view keeps everything present on that side`() {
         val anime = LocalFile(3, "", "Anime", FileType.FOLDER, false, lastModified = Date(0))
         val loose = anime.copy(filename = "loose")
         val both = anime.copy(filename = "Download")
         val sides = mapOf("Anime" to EntrySide.NAS_ONLY, "loose" to EntrySide.TABLET_ONLY)
+        val all = listOf(anime, loose, both)
 
-        assertEquals(listOf(anime), listOf(anime, loose, both).onSide(EntrySide.NAS_ONLY, sides))
-        assertEquals(listOf(anime, loose, both), listOf(anime, loose, both).onSide(null, sides))
+        assertEquals(listOf(loose, both), all.onSide(ShownSide.SD_CARD, sides))
+        assertEquals(listOf(anime, both), all.onSide(ShownSide.CLOUD, sides))
+        assertEquals(all, all.onSide(ShownSide.BOTH, sides))
     }
 }
