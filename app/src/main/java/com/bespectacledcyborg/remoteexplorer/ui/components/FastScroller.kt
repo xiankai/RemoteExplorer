@@ -76,7 +76,9 @@ internal fun FastScroller(
                 .align(Alignment.TopEnd)
                 .offset { IntOffset(0, thumbTop) }
                 .size(THUMB_TOUCH_WIDTH, with(density) { thumbPx.toDp() })
-                .systemGestureExclusion()
+                .systemGestureExclusion { thumb ->
+                    gestureExclusionFor(thumb.size, with(density) { THUMB_MIN_LENGTH.toPx() })
+                }
                 .pointerInput(Unit) {
                     var lastJump: Int? = null
                     var jump: Job? = null
