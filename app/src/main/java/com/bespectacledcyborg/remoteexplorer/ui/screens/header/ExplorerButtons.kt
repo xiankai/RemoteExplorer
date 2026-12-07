@@ -21,6 +21,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -33,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.bespectacledcyborg.remoteexplorer.ui.components.IconType
@@ -212,12 +215,22 @@ fun ExplorerButtons(
 
 @Composable
 private fun SideToggle(current: ShownSide, onSelect: (ShownSide) -> Unit) {
+    val barContent = LocalContentColor.current
+    val colors = SegmentedButtonDefaults.colors(
+        activeContainerColor = MaterialTheme.colorScheme.primary,
+        activeContentColor = MaterialTheme.colorScheme.onPrimary,
+        activeBorderColor = MaterialTheme.colorScheme.primary,
+        inactiveContainerColor = Color.Transparent,
+        inactiveContentColor = barContent,
+        inactiveBorderColor = barContent,
+    )
     SingleChoiceSegmentedButtonRow {
         ShownSide.entries.forEachIndexed { index, side ->
             SegmentedButton(
                 selected = current == side,
                 onClick = { onSelect(side) },
                 shape = SegmentedButtonDefaults.itemShape(index, ShownSide.entries.size),
+                colors = colors,
                 icon = {},
             ) {
                 Icon(side.icon(), contentDescription = side.label)
