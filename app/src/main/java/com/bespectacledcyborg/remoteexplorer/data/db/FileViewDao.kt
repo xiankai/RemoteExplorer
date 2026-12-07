@@ -142,6 +142,30 @@ interface FileViewDao {
     )
     suspend fun countWatched(connectionId: Int, parentPath: String, filename: String, seconds: Double)
 
+    @Query(
+        "UPDATE FileView SET resumePositionMillis = :positionMillis, resumeDurationMillis = :durationMillis " +
+                "WHERE connectionId = :connectionId AND parentPath = :parentPath AND filename = :filename"
+    )
+    suspend fun setResume(
+        connectionId: Int,
+        parentPath: String,
+        filename: String,
+        positionMillis: Long,
+        durationMillis: Long,
+    )
+
+    @Transaction
+    suspend fun recordStoppedAt(
+        connectionId: Int,
+        parentPath: String,
+        filename: String,
+        positionMillis: Long,
+        durationMillis: Long,
+    ) {
+        ensureRow(connectionId, parentPath, filename)
+        setResume(connectionId, parentPath, filename, positionMillis, durationMillis)
+    }
+
     @Transaction
     suspend fun recordOpen(connectionId: Int, parentPath: String, filename: String, at: Long, day: Long) {
         ensureRow(connectionId, parentPath, filename)
