@@ -42,6 +42,7 @@ import com.bespectacledcyborg.remoteexplorer.data.SambaFileDataSource
 import com.bespectacledcyborg.remoteexplorer.data.LoopbackToken
 import com.bespectacledcyborg.remoteexplorer.data.LastLocation
 import com.bespectacledcyborg.remoteexplorer.data.GroupModes
+import com.bespectacledcyborg.remoteexplorer.data.TopBarLayout
 import com.bespectacledcyborg.remoteexplorer.data.ServerRepository
 import com.bespectacledcyborg.remoteexplorer.data.SettingsRepository
 import com.bespectacledcyborg.remoteexplorer.data.TagRepository
@@ -329,6 +330,7 @@ class ExplorerViewModelFactory(
             entrySides,
             lastLocation,
             GroupModes.of(application),
+            TopBarLayout.of(application),
             metrics,
             fileDataSource::sourceKind,
         ) as T

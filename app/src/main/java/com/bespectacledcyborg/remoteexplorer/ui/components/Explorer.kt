@@ -56,7 +56,7 @@ import com.bespectacledcyborg.remoteexplorer.data.EntrySide
 import com.bespectacledcyborg.remoteexplorer.data.db.CoverMode
 import com.bespectacledcyborg.remoteexplorer.data.db.FileType
 import com.bespectacledcyborg.remoteexplorer.ui.viewmodels.ScrollPosition
-import com.bespectacledcyborg.remoteexplorer.ui.viewmodels.ViewType
+import com.bespectacledcyborg.remoteexplorer.data.ViewType
 
 data class Item<T> (
     val name: String,
@@ -157,6 +157,9 @@ fun <T>Explorer(
                             handleLongItemClick(entry.item),
                             getImageUrl,
                             entry.item.cover,
+                            entry.item.captioned,
+                            entry.item.dimmed,
+                            entry.item.side,
                         )
                         is GridEntry.Filler -> Unit
                     }

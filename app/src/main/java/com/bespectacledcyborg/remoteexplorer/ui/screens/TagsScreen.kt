@@ -41,7 +41,7 @@ fun TagsScreen(
     val shownLabels by explorerViewModel.tagDisplayLabelsState.collectAsState()
     val tagQuery by explorerViewModel.tagQueryState.collectAsState()
     val tagThumbnails by explorerViewModel.tagThumbnailsState.collectAsState()
-    val viewType by explorerViewModel.tagScreenViewTypeState.collectAsState()
+    val viewType by explorerViewModel.viewTypeState.collectAsState()
     val isRefreshing by explorerViewModel.isRefreshingState.collectAsState()
 
     val handleItemClick = { item: Item<LocalTagWithMetadata> ->

@@ -142,6 +142,9 @@ fun ExplorerButtons(
         SideToggle(current = shownSide, onSelect = explorerViewModel::showSide)
     }
 
+    val viewType by explorerViewModel.viewTypeState.collectAsState()
+    ViewTypeToggle(current = viewType, onSelect = explorerViewModel::setViewType)
+
     val selectedFilters by explorerViewModel.filterState.collectAsState()
     var selectingFilters by remember { mutableStateOf(false) }
     val filters = listOf(

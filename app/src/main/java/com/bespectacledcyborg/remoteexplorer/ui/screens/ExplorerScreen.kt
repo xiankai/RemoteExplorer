@@ -135,6 +135,7 @@ fun ExplorerScreen(
     val entrySides by explorerViewModel.entrySidesState.collectAsState()
     val appliedCovers by explorerViewModel.appliedCoversState.collectAsState()
     val columns by explorerViewModel.columnsState.collectAsState()
+    val viewType by explorerViewModel.viewTypeState.collectAsState()
     val isRefreshing by explorerViewModel.isRefreshingState.collectAsState()
     val groupMode by explorerViewModel.groupModeState.collectAsState()
     val connections by explorerViewModel.connectionsState.collectAsState()
@@ -418,6 +419,7 @@ fun ExplorerScreen(
                     handleLongItemClick = handleLongItemClick,
                     handleRefresh = { explorerViewModel.forceRefresh() },
                     columnCount = resolveColumnCount(columns),
+                    viewType = viewType,
                     isRefreshing = isRefreshing,
                     scrollKey = pathState,
                     initialScroll = explorerViewModel.scrollPositionToRestore(),

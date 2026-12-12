@@ -1,16 +1,11 @@
 package com.bespectacledcyborg.remoteexplorer.ui.screens.header
 
 import ExpandableSearchBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.GridOn
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.bespectacledcyborg.remoteexplorer.ui.viewmodels.ExplorerViewModel
 import com.bespectacledcyborg.remoteexplorer.data.SortType
-import com.bespectacledcyborg.remoteexplorer.ui.viewmodels.ViewType
 
 @Composable
 fun TagButtons(
@@ -19,31 +14,14 @@ fun TagButtons(
     val sortState = explorerViewModel.tagSortState.collectAsState()
     val tagQuery = explorerViewModel.tagQueryState.collectAsState()
 
-    // This button used to call search(""), the file listing's query, so it did nothing here.
     ExpandableSearchBar(
         currentContext = "tags",
         onSearch = { explorerViewModel.searchTags(it) },
         searchAsYouType = true,
         initialValue = tagQuery.value,
     )
-    IconButton(
-        onClick = { explorerViewModel.setTagScreenViewType(ViewType.LIST) },
-        content = {
-            Icon(
-                Icons.AutoMirrored.Filled.List,
-                contentDescription = "List View",
-            )
-        }
-    )
-    IconButton(
-        onClick = { explorerViewModel.setTagScreenViewType(ViewType.GRID) },
-        content = {
-            Icon(
-                Icons.Filled.GridOn,
-                contentDescription = "Grid View",
-            )
-        }
-    )
+    val viewType by explorerViewModel.viewTypeState.collectAsState()
+    ViewTypeToggle(current = viewType, onSelect = explorerViewModel::setViewType)
     SortMenu(
         current = sortState.value,
         options = SortType.entries.filter {
