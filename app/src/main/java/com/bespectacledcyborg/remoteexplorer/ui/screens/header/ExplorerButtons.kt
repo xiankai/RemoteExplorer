@@ -62,8 +62,10 @@ fun ExplorerButtons(
     ExpandableSearchBar(
         currentContext = connectionName + path,
         onSearch = { explorerViewModel.search(it) },
+        searchAsYouType = true,
         initialValue = search,
         clearSignal = searchCleared,
+        onClose = { explorerViewModel.clearSearch() },
     )
 
     var selectingColumnCount by remember { mutableStateOf(false) }

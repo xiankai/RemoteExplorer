@@ -32,6 +32,7 @@ fun ExpandableSearchBar(
     searchAsYouType: Boolean = false,
     initialValue: String = "",
     clearSignal: Int = 0,
+    onClose: (search: String) -> Unit = onSearch,
 ) {
     var isSearching by remember { mutableStateOf(initialValue.isNotEmpty()) }
     var openedByTap by remember { mutableStateOf(false) }
@@ -107,7 +108,7 @@ fun ExpandableSearchBar(
                         },
                         onClick = {
                             isSearching = !isSearching
-                            onSearch(value)
+                            onClose(value)
                         },
                     )
                 },
