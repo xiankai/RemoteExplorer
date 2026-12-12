@@ -307,6 +307,13 @@ fun SettingsScreen(
                 Switch(checked = settings.showHiddenFiles, onCheckedChange = null)
             }
 
+            TextButton(
+                onClick = settingsViewModel::resetTopBarOrder,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            ) {
+                Text("Reset top-bar icon order")
+            }
+
             AppVersionRow()
         }
     }

@@ -32,6 +32,7 @@ import com.bespectacledcyborg.remoteexplorer.data.ServerRepository
 import com.bespectacledcyborg.remoteexplorer.data.SettingsRepository
 import com.bespectacledcyborg.remoteexplorer.data.GroupMode
 import com.bespectacledcyborg.remoteexplorer.data.GroupModes
+import com.bespectacledcyborg.remoteexplorer.data.TopBarAction
 import com.bespectacledcyborg.remoteexplorer.data.TopBarLayout
 import com.bespectacledcyborg.remoteexplorer.data.ViewType
 import com.bespectacledcyborg.remoteexplorer.data.TagRepository
@@ -998,6 +999,12 @@ class ExplorerViewModel(
 
     fun setViewType(viewType: ViewType) {
         topBarLayout.setViewType(viewType)
+    }
+
+    val topBarOrderState: StateFlow<List<TopBarAction>> = topBarLayout.order
+
+    fun setTopBarOrder(order: List<TopBarAction>) {
+        topBarLayout.setOrder(order)
     }
 
     private fun scanTagsJob(connectionId: Int, forceRemote: Boolean) {

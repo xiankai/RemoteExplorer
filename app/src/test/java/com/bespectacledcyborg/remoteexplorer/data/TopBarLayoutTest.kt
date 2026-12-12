@@ -40,4 +40,60 @@ class TopBarLayoutTest {
 
         assertEquals(ViewType.LIST, explorer.viewType.value)
     }
+
+    @Test
+    fun `nothing stored is the default order`() {
+        assertEquals(TopBarAction.entries, TopBarLayout(preferences).order.value)
+    }
+
+    @Test
+    fun `a rearranged bar survives a restart`() {
+        val order = listOf(TopBarAction.FILTER) + TopBarAction.entries.minus(TopBarAction.FILTER)
+        TopBarLayout(preferences).setOrder(order)
+
+        assertEquals(order, TopBarLayout(preferences).order.value)
+    }
+
+    @Test
+    fun `a reset in settings reaches the explorer's handle`() {
+        val explorer = TopBarLayout(preferences)
+        explorer.setOrder(TopBarAction.entries.reversed())
+
+        TopBarLayout(preferences).resetOrder()
+
+        assertEquals(TopBarAction.entries, explorer.order.value)
+    }
+
+    @Test
+    fun `unknown and repeated stored ids are dropped`() {
+        val order = reconcileOrder(listOf("FILTER", "RETIRED", "FILTER") + TopBarAction.entries.map { it.name })
+
+        assertEquals(listOf(TopBarAction.FILTER) + TopBarAction.entries.minus(TopBarAction.FILTER), order)
+    }
+
+    @Test
+    fun `an action added after the order was stored lands at its default place`() {
+        val stored = listOf("FILTER", "SEARCH", "COLUMNS", "SORT", "GROUP", "NEWEST", "TAGS", "SIDE")
+
+        assertEquals(
+            listOf(
+                TopBarAction.FILTER, TopBarAction.SEARCH, TopBarAction.COLUMNS, TopBarAction.VIEW,
+                TopBarAction.SORT, TopBarAction.GROUP, TopBarAction.NEWEST, TopBarAction.TAGS, TopBarAction.SIDE,
+            ),
+            reconcileOrder(stored),
+        )
+    }
+
+    @Test
+    fun `an action missing from the front goes first`() {
+        val stored = TopBarAction.entries.drop(1).reversed().map { it.name }
+
+        assertEquals(TopBarAction.SEARCH, reconcileOrder(stored).first())
+    }
+
+    @Test
+    fun `moving an item shifts the ones between`() {
+        assertEquals(listOf("b", "c", "a", "d"), listOf("a", "b", "c", "d").moved(0, 2))
+        assertEquals(listOf("a", "d", "b", "c"), listOf("a", "b", "c", "d").moved(3, 1))
+    }
 }

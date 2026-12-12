@@ -2,6 +2,24 @@ package com.bespectacledcyborg.remoteexplorer.ui.screens.header
 
 import ExpandableSearchBar
 import SystemIcon
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.zIndex
+import com.bespectacledcyborg.remoteexplorer.data.TopBarAction
+import com.bespectacledcyborg.remoteexplorer.data.ViewType
+import com.bespectacledcyborg.remoteexplorer.data.moved
+import kotlin.math.roundToInt
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +74,68 @@ fun ExplorerButtons(
     explorerViewModel: ExplorerViewModel,
     onOpenTagsScreen: () -> Unit,
 ) {
+    val order by explorerViewModel.topBarOrderState.collectAsState()
+    var rearranging by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(false) }
+    if (rearranging) {
+        RearrangingActions(
+            order = order,
+            onReorder = explorerViewModel::setTopBarOrder,
+            onDone = { rearranging = false },
+        )
+        return
+    }
+    order.forEach { action ->
+        key(action) {
+            if (!searchOpen || action == TopBarAction.SEARCH) {
+                ExplorerAction(action, explorerViewModel, onOpenTagsScreen, onSearchOpen = { searchOpen = it })
+            }
+        }
+    }
+    if (!searchOpen) MoreMenu(explorerViewModel, onRearrange = { rearranging = true })
+}
+
+@Composable
+private fun ExplorerAction(
+    action: TopBarAction,
+    explorerViewModel: ExplorerViewModel,
+    onOpenTagsScreen: () -> Unit,
+    onSearchOpen: (Boolean) -> Unit,
+) {
+    when (action) {
+        TopBarAction.SEARCH -> SearchAction(explorerViewModel, onSearchOpen)
+        TopBarAction.COLUMNS -> ColumnCountMenu(explorerViewModel)
+        TopBarAction.VIEW -> {
+            val viewType by explorerViewModel.viewTypeState.collectAsState()
+            ViewTypeToggle(current = viewType, onSelect = explorerViewModel::setViewType)
+        }
+        TopBarAction.SORT -> FolderSortMenu(explorerViewModel)
+        TopBarAction.GROUP -> {
+            val path by explorerViewModel.pathState.collectAsState()
+            if (path == newestAdditionsPath) {
+                val groupMode by explorerViewModel.groupModeState.collectAsState()
+                GroupMenu(current = groupMode, onSelect = explorerViewModel::group)
+            }
+        }
+        TopBarAction.NEWEST -> IconButton(onClick = explorerViewModel::openNewestAdditions) {
+            Icon(action.icon(), contentDescription = action.label())
+        }
+        TopBarAction.TAGS -> IconButton(onClick = onOpenTagsScreen) {
+            Icon(action.icon(), contentDescription = action.label())
+        }
+        TopBarAction.SIDE -> {
+            val showsSides by explorerViewModel.showsSidesState.collectAsState()
+            if (showsSides) {
+                val shownSide by explorerViewModel.shownSideState.collectAsState()
+                SideToggle(current = shownSide, onSelect = explorerViewModel::showSide)
+            }
+        }
+        TopBarAction.FILTER -> FilterMenu(explorerViewModel)
+    }
+}
+
+@Composable
+private fun SearchAction(explorerViewModel: ExplorerViewModel, onSearchOpen: (Boolean) -> Unit) {
     val connectionName by explorerViewModel.connectionNameState.collectAsState()
     val path by explorerViewModel.pathState.collectAsState()
     val search by explorerViewModel.searchState.collectAsState()
@@ -67,8 +147,12 @@ fun ExplorerButtons(
         initialValue = search,
         clearSignal = searchCleared,
         onClose = { explorerViewModel.clearSearch() },
+        onExpandedChange = onSearchOpen,
     )
+}
 
+@Composable
+private fun ColumnCountMenu(explorerViewModel: ExplorerViewModel) {
     var selectingColumnCount by remember { mutableStateOf(false) }
     val columns by explorerViewModel.columnsState.collectAsState()
     val widthDp = screenWidthDp()
@@ -102,7 +186,10 @@ fun ExplorerButtons(
             }
         }
     }
+}
 
+@Composable
+private fun FolderSortMenu(explorerViewModel: ExplorerViewModel) {
     val folderSort by explorerViewModel.folderSortState.collectAsState()
     val inheritFrom = when {
         folderSort.isLeaf -> "Default for galleries"  // stack-reviewer-ignore: the label below appends "(${inherited.label})", and inherited is LEAF_SORT on a leaf, so the menu reads "Default for galleries (Name, A to Z)"
@@ -119,32 +206,10 @@ fun ExplorerButtons(
             onSelect = explorerViewModel::inheritSort,
         ),
     )
-    if (path == newestAdditionsPath) {
-        val groupMode by explorerViewModel.groupModeState.collectAsState()
-        GroupMenu(current = groupMode, onSelect = explorerViewModel::group)
-    }
-    IconButton(onClick = explorerViewModel::openNewestAdditions, content = {
-        Icon(
-            Icons.Filled.NewReleases,
-            contentDescription = "Newest additions",
-        )
-    })
-    IconButton(onClick = onOpenTagsScreen, content = {
-        Icon(
-            Icons.Filled.Sell,
-            contentDescription = "Tags",
-        )
-    })
+}
 
-    val showsSides by explorerViewModel.showsSidesState.collectAsState()
-    if (showsSides) {
-        val shownSide by explorerViewModel.shownSideState.collectAsState()
-        SideToggle(current = shownSide, onSelect = explorerViewModel::showSide)
-    }
-
-    val viewType by explorerViewModel.viewTypeState.collectAsState()
-    ViewTypeToggle(current = viewType, onSelect = explorerViewModel::setViewType)
-
+@Composable
+private fun FilterMenu(explorerViewModel: ExplorerViewModel) {
     val selectedFilters by explorerViewModel.filterState.collectAsState()
     var selectingFilters by remember { mutableStateOf(false) }
     val filters = listOf(
@@ -194,7 +259,11 @@ fun ExplorerButtons(
             }
         }
     }
+}
 
+@Composable
+private fun MoreMenu(explorerViewModel: ExplorerViewModel, onRearrange: () -> Unit) {
+    val path by explorerViewModel.pathState.collectAsState()
     var selectingMore by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { selectingMore = true }, content = {
@@ -213,6 +282,13 @@ fun ExplorerButtons(
                 onClick = {
                     explorerViewModel.newFolder()
                     selectingMore = false
+                },
+            )
+            DropdownMenuItem(
+                text = { Text("Rearrange icons") },
+                onClick = {
+                    selectingMore = false
+                    onRearrange()
                 },
             )
         }
@@ -265,4 +341,97 @@ private fun ShownSide.icon(): ImageVector = when (this) {
     ShownSide.SD_CARD -> Icons.Filled.SdCard
     ShownSide.CLOUD -> Icons.Filled.Cloud
     ShownSide.BOTH -> Icons.Filled.SyncAlt
+}
+
+@Composable
+private fun RearrangingActions(
+    order: List<TopBarAction>,
+    onReorder: (List<TopBarAction>) -> Unit,
+    onDone: () -> Unit,
+) {
+    var arrangement by remember { mutableStateOf(order) }
+    var lifted by remember { mutableStateOf<TopBarAction?>(null) }
+    var dragX by remember { mutableFloatStateOf(0f) }
+    val slotPx = with(LocalDensity.current) { REARRANGE_SLOT.toPx() }
+    arrangement.forEach { action ->
+        key(action) {
+            val isLifted = lifted == action
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(REARRANGE_SLOT)
+                    .zIndex(if (isLifted) 1f else 0f)
+                    .graphicsLayer {
+                        translationX = if (isLifted) dragX else 0f
+                        val scale = if (isLifted) LIFTED_SCALE else 1f
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .clip(CircleShape)
+                    .background(
+                        if (isLifted) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                    )
+                    .pointerInput(action) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = {
+                                lifted = action
+                                dragX = 0f
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                dragX += amount.x
+                                val from = arrangement.indexOf(action)
+                                val to = (from + (dragX / slotPx).roundToInt()).coerceIn(0, arrangement.lastIndex)
+                                if (to != from) {
+                                    arrangement = arrangement.moved(from, to)
+                                    dragX -= (to - from) * slotPx
+                                }
+                            },
+                            onDragEnd = {
+                                lifted = null
+                                dragX = 0f
+                                onReorder(arrangement)
+                            },
+                            onDragCancel = {
+                                lifted = null
+                                dragX = 0f
+                                onReorder(arrangement)
+                            },
+                        )
+                    },
+            ) {
+                Icon(action.icon(), contentDescription = "${action.label()}, long-press and drag to move")
+            }
+        }
+    }
+    IconButton(onClick = onDone) {
+        Icon(Icons.Filled.Done, contentDescription = "Done rearranging")
+    }
+}
+
+private val REARRANGE_SLOT = 48.dp
+private const val LIFTED_SCALE = 1.2f
+
+private fun TopBarAction.icon(): ImageVector = when (this) {
+    TopBarAction.SEARCH -> Icons.Filled.Search
+    TopBarAction.COLUMNS -> Icons.Filled.GridOn
+    TopBarAction.VIEW -> ViewType.LIST.icon()
+    TopBarAction.SORT -> Icons.AutoMirrored.Filled.Sort
+    TopBarAction.GROUP -> Icons.Filled.ViewAgenda
+    TopBarAction.NEWEST -> Icons.Filled.NewReleases
+    TopBarAction.TAGS -> Icons.Filled.Sell
+    TopBarAction.SIDE -> ShownSide.BOTH.icon()
+    TopBarAction.FILTER -> Icons.Filled.FilterAlt
+}
+
+private fun TopBarAction.label(): String = when (this) {
+    TopBarAction.SEARCH -> "Search"
+    TopBarAction.COLUMNS -> "Column count"
+    TopBarAction.VIEW -> "Grid or list"
+    TopBarAction.SORT -> "Sort"
+    TopBarAction.GROUP -> "Group"
+    TopBarAction.NEWEST -> "Newest additions"
+    TopBarAction.TAGS -> "Tags"
+    TopBarAction.SIDE -> "SD card or NAS"
+    TopBarAction.FILTER -> "Filter"
 }

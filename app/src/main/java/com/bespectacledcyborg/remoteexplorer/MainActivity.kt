@@ -349,6 +349,7 @@ class SettingsViewModelFactory(
         return SettingsViewModel(
             application,
             settingsRepository,
+            TopBarLayout.of(application),
         ) as T
     }
 }
