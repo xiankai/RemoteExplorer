@@ -1,5 +1,6 @@
 package com.bespectacledcyborg.remoteexplorer.ui.viewmodels
 
+import com.bespectacledcyborg.remoteexplorer.data.TopBarLayout
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,6 +23,7 @@ typealias StorageSize = Number
 class SettingsViewModel(
     application: Application,
     private val settingsRepository: SettingsRepository,
+    private val topBarLayout: TopBarLayout,
 ) : AndroidViewModel(application) {
     val settings = settingsRepository.getSettingsAsStateFlow(viewModelScope)
 
@@ -43,6 +45,10 @@ class SettingsViewModel(
 
     fun setShowCaptions(show: Boolean) {
         viewModelScope.launch { settingsRepository.setShowCaptions(show) }
+    }
+
+    fun resetTopBarOrder() {
+        topBarLayout.resetOrder()
     }
 
     fun setShowHiddenFiles(show: Boolean) {

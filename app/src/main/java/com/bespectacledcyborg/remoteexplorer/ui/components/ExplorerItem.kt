@@ -31,14 +31,14 @@ import com.bespectacledcyborg.remoteexplorer.data.db.CoverMode
 import com.bespectacledcyborg.remoteexplorer.data.db.FileType
 
 private val GLYPH_INSET = 8.dp
-private const val DIMMED_ALPHA = 0.4f
+internal const val DIMMED_ALPHA = 0.4f
 
 @Composable
-private fun CaptionBadge(modifier: Modifier = Modifier) =
+internal fun CaptionBadge(modifier: Modifier = Modifier) =
     TileBadge(Icons.Filled.ClosedCaption, "Has captions", modifier)
 
 @Composable
-private fun SideBadge(side: EntrySide, modifier: Modifier = Modifier) = when (side) {
+internal fun SideBadge(side: EntrySide, modifier: Modifier = Modifier) = when (side) {
     EntrySide.NAS_ONLY -> TileBadge(Icons.Filled.Cloud, "Only on the NAS", modifier)
     EntrySide.TABLET_ONLY -> TileBadge(Icons.Filled.TabletAndroid, "Only on this tablet", modifier)
 }

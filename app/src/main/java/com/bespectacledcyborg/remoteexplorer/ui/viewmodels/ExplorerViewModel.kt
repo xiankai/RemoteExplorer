@@ -32,6 +32,9 @@ import com.bespectacledcyborg.remoteexplorer.data.ServerRepository
 import com.bespectacledcyborg.remoteexplorer.data.SettingsRepository
 import com.bespectacledcyborg.remoteexplorer.data.GroupMode
 import com.bespectacledcyborg.remoteexplorer.data.GroupModes
+import com.bespectacledcyborg.remoteexplorer.data.TopBarAction
+import com.bespectacledcyborg.remoteexplorer.data.TopBarLayout
+import com.bespectacledcyborg.remoteexplorer.data.ViewType
 import com.bespectacledcyborg.remoteexplorer.data.TagRepository
 import com.bespectacledcyborg.remoteexplorer.data.TagSearch
 import com.bespectacledcyborg.remoteexplorer.data.displayLabels
@@ -156,11 +159,6 @@ internal fun fileComparator(
     }
 }
 
-enum class ViewType {
-    GRID,
-    LIST
-}
-
 sealed interface ConnectionTest {
     data object Running : ConnectionTest
     data class Passed(val message: String) : ConnectionTest
@@ -224,6 +222,7 @@ class ExplorerViewModel(
     private val entrySides: EntrySides,
     private val lastLocation: LastLocation,
     private val groupModes: GroupModes,
+    private val topBarLayout: TopBarLayout,
     private val metrics: LoadMetrics = LoadMetrics.NONE,
     private val sourceKind: (Int) -> String = { "unknown" },
 ) : AndroidViewModel(application) {
@@ -996,11 +995,16 @@ class ExplorerViewModel(
         return fileRepository.getFileSize(connectionId, fullPath)
     }
 
-    private val _tagScreenViewType = MutableStateFlow(ViewType.GRID)
-    val tagScreenViewTypeState = _tagScreenViewType.asStateFlow()
+    val viewTypeState: StateFlow<ViewType> = topBarLayout.viewType
 
-    fun setTagScreenViewType(viewType: ViewType) {
-        _tagScreenViewType.update { viewType }
+    fun setViewType(viewType: ViewType) {
+        topBarLayout.setViewType(viewType)
+    }
+
+    val topBarOrderState: StateFlow<List<TopBarAction>> = topBarLayout.order
+
+    fun setTopBarOrder(order: List<TopBarAction>) {
+        topBarLayout.setOrder(order)
     }
 
     private fun scanTagsJob(connectionId: Int, forceRemote: Boolean) {

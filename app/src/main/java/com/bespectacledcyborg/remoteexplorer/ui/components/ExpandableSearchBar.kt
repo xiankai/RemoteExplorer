@@ -32,6 +32,8 @@ fun ExpandableSearchBar(
     searchAsYouType: Boolean = false,
     initialValue: String = "",
     clearSignal: Int = 0,
+    onClose: (search: String) -> Unit = onSearch,
+    onExpandedChange: (expanded: Boolean) -> Unit = {},
 ) {
     var isSearching by remember { mutableStateOf(initialValue.isNotEmpty()) }
     var openedByTap by remember { mutableStateOf(false) }
@@ -44,6 +46,7 @@ fun ExpandableSearchBar(
             isSearching = false
         }
     }
+    LaunchedEffect(isSearching) { onExpandedChange(isSearching) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
     BackHandler(enabled = isSearching) {
@@ -107,7 +110,7 @@ fun ExpandableSearchBar(
                         },
                         onClick = {
                             isSearching = !isSearching
-                            onSearch(value)
+                            onClose(value)
                         },
                     )
                 },
