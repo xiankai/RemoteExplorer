@@ -2,6 +2,7 @@ package com.bespectacledcyborg.remoteexplorer.ui.screens.header
 
 import ExpandableSearchBar
 import SystemIcon
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -77,6 +78,7 @@ fun ExplorerButtons(
     val order by explorerViewModel.topBarOrderState.collectAsState()
     var rearranging by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
+    BackHandler(enabled = rearranging) { rearranging = false }
     if (rearranging) {
         RearrangingActions(
             order = order,
@@ -353,59 +355,60 @@ private fun RearrangingActions(
     var lifted by remember { mutableStateOf<TopBarAction?>(null) }
     var dragX by remember { mutableFloatStateOf(0f) }
     val slotPx = with(LocalDensity.current) { REARRANGE_SLOT.toPx() }
-    arrangement.forEach { action ->
-        key(action) {
-            val isLifted = lifted == action
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(REARRANGE_SLOT)
-                    .zIndex(if (isLifted) 1f else 0f)
-                    .graphicsLayer {
-                        translationX = if (isLifted) dragX else 0f
-                        val scale = if (isLifted) LIFTED_SCALE else 1f
-                        scaleX = scale
-                        scaleY = scale
-                    }
-                    .clip(CircleShape)
-                    .background(
-                        if (isLifted) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-                    )
-                    .pointerInput(action) {
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = {
-                                lifted = action
-                                dragX = 0f
-                            },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                dragX += amount.x
-                                val from = arrangement.indexOf(action)
-                                val to = (from + (dragX / slotPx).roundToInt()).coerceIn(0, arrangement.lastIndex)
-                                if (to != from) {
-                                    arrangement = arrangement.moved(from, to)
-                                    dragX -= (to - from) * slotPx
-                                }
-                            },
-                            onDragEnd = {
-                                lifted = null
-                                dragX = 0f
-                                onReorder(arrangement)
-                            },
-                            onDragCancel = {
-                                lifted = null
-                                dragX = 0f
-                                onReorder(arrangement)
-                            },
-                        )
-                    },
-            ) {
-                Icon(action.icon(), contentDescription = "${action.label()}, long-press and drag to move")
-            }
-        }
+    val drop = {
+        lifted = null
+        dragX = 0f
+        onReorder(arrangement)
     }
     IconButton(onClick = onDone) {
         Icon(Icons.Filled.Done, contentDescription = "Done rearranging")
+    }
+    Row(
+        Modifier.pointerInput(Unit) {
+            detectDragGesturesAfterLongPress(
+                onDragStart = { start ->
+                    lifted = arrangement.getOrNull((start.x / slotPx).toInt())
+                    dragX = 0f
+                },
+                onDrag = { change, amount ->
+                    val action = lifted ?: return@detectDragGesturesAfterLongPress
+                    change.consume()
+                    dragX += amount.x
+                    val from = arrangement.indexOf(action)
+                    val to = (from + (dragX / slotPx).roundToInt()).coerceIn(0, arrangement.lastIndex)
+                    if (to != from) {
+                        arrangement = arrangement.moved(from, to)
+                        dragX -= (to - from) * slotPx
+                    }
+                },
+                onDragEnd = drop,
+                onDragCancel = drop,
+            )
+        }
+    ) {
+        arrangement.forEach { action ->
+            key(action) {
+                val isLifted = lifted == action
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(REARRANGE_SLOT)
+                        .zIndex(if (isLifted) 1f else 0f)
+                        .graphicsLayer {
+                            translationX = if (isLifted) dragX else 0f
+                            val scale = if (isLifted) LIFTED_SCALE else 1f
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .clip(CircleShape)
+                        .background(
+                            if (isLifted) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                        ),
+                ) {
+                    Icon(action.icon(), contentDescription = "${action.label()}, long-press and drag to move")
+                }
+            }
+        }
     }
 }
 

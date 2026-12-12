@@ -342,7 +342,6 @@ class SettingsViewModelFactory(
     private val db: AppDatabase,
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-//        val settingsRepository = SettingsRepository(dataStore)
         val settingsRepository = SettingsRepository(db.settingsDao())
 
         @Suppress("UNCHECKED_CAST")
