@@ -105,4 +105,14 @@ class ListingFilterTest {
         assertEquals(listOf(anime, both), all.onSide(ShownSide.CLOUD, sides))
         assertEquals(all, all.onSide(ShownSide.BOTH, sides))
     }
+
+    @Test
+    fun `a tap on the side icon cycles through every side and back`() {
+        val visited = generateSequence(ShownSide.BOTH) { it.next() }.take(ShownSide.entries.size + 1).toList()
+
+        assertEquals(
+            listOf(ShownSide.BOTH, ShownSide.SD_CARD, ShownSide.CLOUD, ShownSide.BOTH),
+            visited,
+        )
+    }
 }

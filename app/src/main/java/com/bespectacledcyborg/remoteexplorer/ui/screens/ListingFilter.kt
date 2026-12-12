@@ -24,6 +24,9 @@ enum class ShownSide(val missing: EntrySide?, val label: String, val whereabouts
     SD_CARD(EntrySide.NAS_ONLY, "On the SD card", "on the SD card"),
     CLOUD(EntrySide.TABLET_ONLY, "On the NAS", "on the NAS"),
     BOTH(null, "Both", "anywhere"),
+    ;
+
+    fun next(): ShownSide = entries[(ordinal + 1) % entries.size]
 }
 
 fun List<LocalFile>.onSide(shown: ShownSide, sides: Map<String, EntrySide>): List<LocalFile> {
