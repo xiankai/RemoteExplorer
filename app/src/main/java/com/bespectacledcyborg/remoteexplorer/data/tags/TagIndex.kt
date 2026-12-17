@@ -104,6 +104,9 @@ data class TagIndexRecord(
     val deleted: Boolean,
     val annotations: List<String> = emptyList(),
     val addedAt: Long? = null,
+    val url: String? = null,
+    val original: String? = null,
+    val fileUrls: Map<String, String> = emptyMap(),
 )
 
 @Serializable
@@ -115,6 +118,9 @@ private data class WireRecord(
     val deleted: Boolean? = null,
     val annotations: List<String>? = null,
     @SerialName("added_at") val addedAt: Long? = null,
+    val url: String? = null,
+    val original: String? = null,
+    @SerialName("file_urls") val fileUrls: Map<String, String>? = null,
 )
 
 fun parseTagIndexLine(line: String): TagIndexRecord? {
@@ -135,6 +141,9 @@ fun parseTagIndexLine(line: String): TagIndexRecord? {
         deleted = wire.deleted == true,
         annotations = wire.annotations.orEmpty(),
         addedAt = wire.addedAt,
+        url = wire.url,
+        original = wire.original,
+        fileUrls = wire.fileUrls.orEmpty(),
     )
 }
 

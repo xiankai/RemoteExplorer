@@ -3,6 +3,7 @@ package com.bespectacledcyborg.remoteexplorer.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -28,7 +29,10 @@ import androidx.compose.ui.unit.dp
 import com.bespectacledcyborg.remoteexplorer.data.TagChip
 import com.bespectacledcyborg.remoteexplorer.data.db.LocalFile
 import com.bespectacledcyborg.remoteexplorer.data.db.LocalTag
+import com.bespectacledcyborg.remoteexplorer.data.SourcePage
+import com.bespectacledcyborg.remoteexplorer.ui.components.SourcePageButton
 import com.bespectacledcyborg.remoteexplorer.ui.components.TagStrip
+import com.bespectacledcyborg.remoteexplorer.ui.components.rememberSourcePages
 import com.bespectacledcyborg.remoteexplorer.ui.viewmodels.ExplorerViewModel
 import com.github.panpf.sketch.AsyncImage
 
@@ -54,6 +58,7 @@ fun VideoViewerScreen(
                 video = shown,
                 posterUrl = explorerViewModel.getUrl(shown.fullPath(), thumbnail = true),
                 tagsOf = explorerViewModel::tagsFor,
+                sourcePagesOf = explorerViewModel::sourcePagesFor,
                 onPlay = { launchExternally(shown.filename, shown.fullPath()) },
                 onOpenTag = {
                     explorerViewModel.getFilesWithTag(LocalTag(it.tag))
@@ -69,10 +74,12 @@ private fun VideoPage(
     video: LocalFile,
     posterUrl: String,
     tagsOf: suspend (LocalFile) -> List<TagChip>,
+    sourcePagesOf: suspend (LocalFile) -> List<SourcePage>,
     onPlay: () -> Unit,
     onOpenTag: (TagChip) -> Unit,
 ) {
     val tags by produceState(emptyList<TagChip>(), video) { value = tagsOf(video) }
+    val sourcePages = rememberSourcePages(video, sourcePagesOf)
     Box(modifier = Modifier.fillMaxSize()) {
         AsyncImage(
             uri = posterUrl,
@@ -107,13 +114,17 @@ private fun VideoPage(
                 onDark = true,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
-            Text(
-                text = video.filename,
-                color = Color.White,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = video.filename,
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                SourcePageButton(sourcePages)
+            }
         }
     }
 }

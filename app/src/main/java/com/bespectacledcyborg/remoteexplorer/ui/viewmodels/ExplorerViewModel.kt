@@ -93,6 +93,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
 import com.bespectacledcyborg.remoteexplorer.data.SortType
+import com.bespectacledcyborg.remoteexplorer.data.SourcePage
 import com.bespectacledcyborg.remoteexplorer.data.FileIdentity
 import com.bespectacledcyborg.remoteexplorer.data.FolderSortChoice
 import com.bespectacledcyborg.remoteexplorer.data.FolderSortRepository
@@ -963,6 +964,24 @@ class ExplorerViewModel(
     suspend fun tagsFor(image: LocalFile): List<TagChip> {
         val gallery = pairingRepository.current().canonicalize(image.connectionId, image.parentPath)
         return tagChipsOn(gallery, image.filename, listedTagChips.value)
+    }
+
+    suspend fun sourcePagesFor(entry: LocalFile): List<SourcePage> {
+        val pairings = pairingRepository.current()
+        return try {
+            if (entry.type == FileType.FOLDER) {
+                tagRepository.sourcePagesOf(pairings.canonicalize(entry.connectionId, entry.fullPath()))
+            } else {
+                tagRepository.sourcePagesOf(
+                    pairings.canonicalize(entry.connectionId, entry.parentPath), entry.filename,
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("ExplorerViewModel", "Could not read the source of ${entry.fullPath()}", e)
+            emptyList()
+        }
     }
 
     private suspend fun tagChipsOn(

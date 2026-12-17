@@ -364,12 +364,14 @@ interface LocalDatabaseDao {
             clearIngestedTags(connectionId)
             clearAnnotationKinds(connectionId)
             clearIndexedDirectories(connectionId)
+            clearSourceLinks(connectionId)
         }
 
         directories.forEach {
             applyDirectoryTags(connectionId, it.parentPath, it.tags, it.deleted)
             applyAnnotationKinds(connectionId, it.parentPath, if (it.deleted) emptyList() else it.annotations)
             applyIndexedDirectory(connectionId, it)
+            applySourceLinks(connectionId, it)
         }
         files.forEach {
             applyFileTags(connectionId, it.parentPath, it.filename, it.tags, it.deleted)
@@ -377,6 +379,27 @@ interface LocalDatabaseDao {
 
         upsertTagIndexIngest(TagIndexIngest(connectionId, generation, bytesRead))
     }
+
+    @Query("DELETE FROM SourceLink WHERE connectionId = :connectionId")
+    fun clearSourceLinks(connectionId: Int)
+
+    @Query("DELETE FROM SourceLink WHERE connectionId = :connectionId AND parentPath = :parentPath")
+    fun deleteSourceLinks(connectionId: Int, parentPath: String)
+
+    @Upsert
+    fun addSourceLinks(links: List<SourceLink>)
+
+    fun applySourceLinks(connectionId: Int, update: DirectoryTagUpdate) {
+        deleteSourceLinks(connectionId, update.parentPath)
+        if (!update.deleted) addSourceLinks(update.sourceLinks(connectionId))
+    }
+
+    @Query(
+        "SELECT * FROM SourceLink " +
+                "WHERE connectionId = :connectionId AND parentPath = :parentPath AND filename IN (:filename, '') " +
+                "ORDER BY filename DESC LIMIT 1"
+    )
+    fun getSourceLink(connectionId: Int, parentPath: String, filename: String): SourceLink?
 
     @Query("DELETE FROM DirAnnotationKind WHERE connectionId = :connectionId")
     fun clearAnnotationKinds(connectionId: Int)
@@ -483,7 +506,17 @@ data class DirectoryTagUpdate(
     val deleted: Boolean,
     val annotations: List<String> = emptyList(),
     val addedAt: Long? = null,
-)
+    val url: String? = null,
+    val original: String? = null,
+    val fileUrls: Map<String, String> = emptyMap(),
+) {
+    fun sourceLinks(connectionId: Int): List<SourceLink> {
+        val folder = SourceLink(connectionId, parentPath, FOLDER_ITSELF, url, original)
+            .takeIf { url != null || original != null }
+        val files = fileUrls.map { (filename, url) -> SourceLink(connectionId, parentPath, filename, url, null) }
+        return listOfNotNull(folder) + files
+    }
+}
 
 data class FileTagUpdate(
     val parentPath: String,
@@ -709,6 +742,17 @@ data class TagHidden(
 data class TagAliasIngest(
     val connectionId: Int,
     val generation: String,
+)
+
+const val FOLDER_ITSELF = ""
+
+@Entity(primaryKeys = ["connectionId", "parentPath", "filename"])
+data class SourceLink(
+    val connectionId: Int,
+    val parentPath: String,
+    val filename: String,
+    val url: String?,
+    val original: String?,
 )
 
 @Entity(primaryKeys = ["connectionId", "parentPath", "kind"])

@@ -8,6 +8,7 @@ import com.bespectacledcyborg.remoteexplorer.data.db.TagAliasPair
 import com.bespectacledcyborg.remoteexplorer.data.db.TagIndexIngest
 import com.bespectacledcyborg.remoteexplorer.data.db.LocalFile
 import com.bespectacledcyborg.remoteexplorer.data.db.LocalTag
+import com.bespectacledcyborg.remoteexplorer.data.db.SourceLink
 import com.bespectacledcyborg.remoteexplorer.data.db.LocalTagWithMetadata
 import com.bespectacledcyborg.remoteexplorer.data.db.ThumbnailStatus
 import com.bespectacledcyborg.remoteexplorer.utils.NaturalOrder
@@ -113,6 +114,9 @@ class LocalDatabaseDataSource(
 
     suspend fun getIndexedDirectories(connectionId: Int, paths: List<String>): List<IndexedDirectory> =
         withContext(dispatcher) { localDatabaseDao.getIndexedDirectories(connectionId, paths) }
+
+    suspend fun getSourceLink(connectionId: Int, parentPath: String, filename: String): SourceLink? =
+        withContext(dispatcher) { localDatabaseDao.getSourceLink(connectionId, parentPath, filename) }
 
     suspend fun getDirectoriesWithTag(tag: LocalTag): List<DirTagRelation> {
         return withContext(dispatcher) {

@@ -65,6 +65,9 @@ class IndexFileTagSource(
                     deleted = record.deleted,
                     annotations = record.annotations,
                     addedAt = record.addedAt,
+                    url = record.url,
+                    original = record.original,
+                    fileUrls = record.fileUrls,
                 )
 
                 TagScope.FILE -> fileUpdate(record)?.let { files += it }

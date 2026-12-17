@@ -497,6 +497,23 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun `arrives at 28 with the tag index due for a full pull, so existing galleries get their links`() {
+        helper.createDatabase(TEST_DB, 27).use { db ->
+            db.execSQL("INSERT INTO TagIndexIngest (connectionId, generation, bytesRead) VALUES (1, '3', 2048)")
+            db.execSQL("INSERT INTO DirTagRelation (connectionId, parentPath, tag) VALUES (1, 'g/x', 'a')")
+        }
+
+        helper.runMigrationsAndValidate(TEST_DB, 28, true).use { db ->
+            listOf("TagIndexIngest" to 0, "DirTagRelation" to 1, "SourceLink" to 0).forEach { (table, rows) ->
+                db.query("SELECT COUNT(*) FROM $table").use { row ->
+                    assertTrue(row.moveToFirst())
+                    assertEquals(table, rows, row.getInt(0))
+                }
+            }
+        }
+    }
+
     private companion object {
         const val TEST_DB = "migration-test"
     }

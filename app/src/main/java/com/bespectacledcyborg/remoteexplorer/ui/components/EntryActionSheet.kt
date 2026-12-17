@@ -11,6 +11,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.bespectacledcyborg.remoteexplorer.data.SourcePage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -18,6 +19,8 @@ fun EntryActionSheet(
     entryName: String,
     isFolder: Boolean,
     onOpenInViewer: (() -> Unit)?,
+    sourcePages: List<SourcePage>,
+    onOpenSourcePage: (SourcePage) -> Unit,
     onRename: () -> Unit,
     onMove: () -> Unit,
     onCover: () -> Unit,
@@ -33,6 +36,13 @@ fun EntryActionSheet(
                 ListItem(
                     headlineContent = { Text("Open in viewer") },
                     modifier = Modifier.clickable(onClick = onOpenInViewer),
+                )
+            }
+            sourcePages.forEach { page ->
+                ListItem(
+                    headlineContent = { Text(page.label) },
+                    supportingContent = { Text(page.site) },
+                    modifier = Modifier.clickable { onOpenSourcePage(page) },
                 )
             }
             ListItem(

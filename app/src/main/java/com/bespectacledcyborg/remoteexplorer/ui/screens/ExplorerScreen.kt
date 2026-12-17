@@ -36,6 +36,9 @@ import com.bespectacledcyborg.remoteexplorer.ui.components.CoverChoiceSheet
 import com.bespectacledcyborg.remoteexplorer.ui.components.EntryActionSheet
 import com.bespectacledcyborg.remoteexplorer.ui.components.MoveTargetDialog
 import com.bespectacledcyborg.remoteexplorer.ui.components.NameEntryDialog
+import com.bespectacledcyborg.remoteexplorer.ui.components.openSourcePage
+import com.bespectacledcyborg.remoteexplorer.ui.components.rememberSourcePages
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -190,6 +193,8 @@ fun ExplorerScreen(
     val actionEntry = actionPath?.let { path ->
         filteredList.value.entries.firstOrNull { it.fullPath() == path }
     }
+    val actionSourcePages = rememberSourcePages(actionEntry, explorerViewModel::sourcePagesFor)
+    val context = LocalContext.current
     actionEntry?.let { entry ->
         EntryActionSheet(
             entryName = entry.filename,
@@ -202,6 +207,11 @@ fun ExplorerScreen(
                 }
             } else {
                 null
+            },
+            sourcePages = actionSourcePages,
+            onOpenSourcePage = { page ->
+                context.openSourcePage(page)
+                actionPath = null
             },
             onRename = {
                 explorerViewModel.renameEntry(entry)

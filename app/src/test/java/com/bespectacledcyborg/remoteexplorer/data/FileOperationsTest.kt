@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.bespectacledcyborg.remoteexplorer.data.crypto.ReversingCipher
 import com.bespectacledcyborg.remoteexplorer.data.crypto.SecretText
 import com.bespectacledcyborg.remoteexplorer.data.db.AppDatabase
+import com.bespectacledcyborg.remoteexplorer.data.db.FOLDER_ITSELF
+import com.bespectacledcyborg.remoteexplorer.data.db.SourceLink
 import com.bespectacledcyborg.remoteexplorer.data.db.Connection
 import com.bespectacledcyborg.remoteexplorer.data.db.ConnectionType
 import com.bespectacledcyborg.remoteexplorer.data.db.CoverMode
@@ -164,6 +166,26 @@ class FileOperationsTest {
             listOf("Library/pixiv/100_%a2|dog", "Library/pixiv/100_b|cat"),
             rows("SELECT parentPath, tag FROM DirTagRelation ORDER BY parentPath"),
         )
+    }
+
+    @Test
+    fun `a moved gallery or file keeps its source link`() = runTest {
+        val dao = db.localDatabaseDao()
+        val neighbour = SourceLink(SHARE, "Library/pixiv/100_%a2", FOLDER_ITSELF, "https://a/2", null)
+        dao.addSourceLinks(
+            listOf(
+                SourceLink(SHARE, "Library/pixiv/100_%a", FOLDER_ITSELF, "https://a/1", null),
+                SourceLink(SHARE, "Library/pixiv/100_%a", "1.jpg", "https://b/1", null),
+                neighbour,
+            )
+        )
+
+        operations.move(PHONE, "pixiv/100_%a", "archive")
+        operations.rename(PHONE, "archive/100_%a/1.jpg", "one.jpg")
+
+        assertEquals("https://a/1", dao.getSourceLink(SHARE, "Library/archive/100_%a", FOLDER_ITSELF)?.url)
+        assertEquals("https://b/1", dao.getSourceLink(SHARE, "Library/archive/100_%a", "one.jpg")?.url)
+        assertEquals(neighbour, dao.getSourceLink(SHARE, "Library/pixiv/100_%a2", FOLDER_ITSELF))
     }
 
     @Test

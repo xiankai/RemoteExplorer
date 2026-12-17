@@ -1,6 +1,7 @@
 package com.bespectacledcyborg.remoteexplorer.data
 
 import LocalDatabaseDataSource
+import com.bespectacledcyborg.remoteexplorer.data.db.FOLDER_ITSELF
 import com.bespectacledcyborg.remoteexplorer.data.db.LocalTagWithMetadata
 import com.bespectacledcyborg.remoteexplorer.data.tags.TagIndexProgress
 import com.bespectacledcyborg.remoteexplorer.data.tags.TagSources
@@ -28,6 +29,9 @@ class TagRepository(
 
     suspend fun tagsOn(place: FileIdentity, filename: String? = null): List<LocalTagWithMetadata> =
         localDatabaseDataSource.getTagsOn(place.connectionId, place.path, filename)
+
+    suspend fun sourcePagesOf(folder: FileIdentity, filename: String = FOLDER_ITSELF): List<SourcePage> =
+        sourcePages(localDatabaseDataSource.getSourceLink(folder.connectionId, folder.path, filename))
 
     /** Each tag's alias-group siblings, for [TagSearch]. */
     suspend fun getTagSearch(): TagSearch = TagSearch(localDatabaseDataSource.getTagAliasPairs())
