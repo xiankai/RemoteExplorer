@@ -61,14 +61,20 @@ class AliasFileTagSource(
             Log.w(TAG, "${TagIndex.ALIASES} has $lines lines and no usable group; keeping the old ones")
             return TagIndexProgress.NOTHING
         }
-        val aliases = groups.flatMap { group ->
+        val translated = translatedGroups(
+            labels = meta.labels,
+            grouped = groups.flatMapTo(mutableSetOf()) { it.members },
+            hidden = meta.hidden.toSet(),
+            known = localDatabaseDataSource.getKnownTags(),
+        )
+        val aliases = (groups + translated).flatMap { group ->
             group.members.map { TagAlias(connectionId, tag = it, canonical = group.canonical) }
         }
 
         localDatabaseDataSource.replaceTagAliases(
             connectionId, aliases, meta.generation, meta.hidden,
         )
-        Log.i(TAG, "Aliases generation ${meta.generation}: ${groups.size} groups for $connectionId")
+        Log.i(TAG, "Aliases generation ${meta.generation}: ${groups.size} groups, ${translated.size} translated for $connectionId")
         return TagIndexProgress(groups.size, mayHaveMore = false)
     }
 
@@ -88,16 +94,12 @@ class AliasFileTagSource(
     }
 }
 
-/**
- * The alias file's description of itself: the generation, and the tags hidden in the editor.
- * The counts beside them (`groups`, `queued`, `overrides`) are the editor's and are ignored.
- */
 @Serializable
 data class TagAliasMeta(
     val schema: Int,
     @Serializable(with = GenerationSerializer::class) val generation: String,
-    /** Tags hidden in the editor, groups expanded. Absent from metas older than hiding. */
     val hidden: List<String> = emptyList(),
+    val labels: Map<String, String> = emptyMap(),
 )
 
 /** One line of `aliases.ndjson`: raw tags that name the same thing, under an opaque key. */

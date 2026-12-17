@@ -90,6 +90,36 @@ class AliasFileTagSourceTest {
     }
 
     @Test
+    fun `a labelled tag and its raw English are one entry that lists both galleries`() = runTest {
+        dao.applyDirectoryTags(1, "gallery-dl/pixiv/4", listOf("神官", "FGO"), deleted = false)
+        dao.applyDirectoryTags(1, "gallery-dl/examplebooru/5", listOf("Priest"), deleted = false)
+        files.meta = meta(7).dropLast(1) +
+                ""","labels":{"神官":"priest","FGO":"Fate/Grand Order","眼鏡":"glasses"}}"""
+        files.aliases = glassesGroup
+        source.index(1, reindexAll = false, limit = 50)
+
+        assertEquals(
+            mapOf("female/glasses" to 2, "神官 · priest" to 2, "FGO · Fate/Grand Order" to 1),
+            dao.getTags().associate { it.label to it.count },
+        )
+        assertEquals(listOf("gallery-dl/examplebooru/5", "gallery-dl/pixiv/4"), widened("神官"))
+        assertEquals(widened("神官"), widened("Priest"))
+    }
+
+    @Test
+    fun `a label dropped upstream gives the tag its bare name back`() = runTest {
+        dao.applyDirectoryTags(1, "gallery-dl/pixiv/4", listOf("神官"), deleted = false)
+        files.meta = meta(7).dropLast(1) + ""","labels":{"神官":"priest"}}"""
+        files.aliases = glassesGroup
+        source.index(1, reindexAll = false, limit = 50)
+
+        files.meta = meta(8)
+        source.index(1, reindexAll = false, limit = 50)
+
+        assertEquals(listOf("female/glasses", "神官"), dao.getTags().map { it.label }.sorted())
+    }
+
+    @Test
     fun `does nothing while the generation is unchanged`() = runTest {
         files.meta = meta(7)
         files.aliases = glassesGroup

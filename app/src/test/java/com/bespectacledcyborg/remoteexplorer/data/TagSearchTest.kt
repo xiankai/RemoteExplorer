@@ -1,5 +1,6 @@
 package com.bespectacledcyborg.remoteexplorer.data
 
+import com.bespectacledcyborg.remoteexplorer.data.db.LocalTagWithMetadata
 import com.bespectacledcyborg.remoteexplorer.data.db.TagAliasPair
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -31,6 +32,14 @@ class TagSearchTest {
         assertTrue(search.matches("female:pantyhose", "パンスト"))
         assertTrue(search.matches("clothes/pantyhose", "パンスト"))
         assertTrue(search.matches("パンスト", "pantyhose"))
+    }
+
+    @Test
+    fun `a translated tag matches in either language and not on how it is stored`() {
+        val entry = LocalTagWithMetadata("騎乗位", 1, canonical = "translated/騎乗位 · cowgirl position")
+        assertTrue(TagSearch.NONE.matches(entry.tag, "Cowgirl", entry.label))
+        assertTrue(TagSearch.NONE.matches(entry.tag, "騎乗", entry.label))
+        assertFalse(TagSearch.NONE.matches(entry.tag, "translated", entry.label))
     }
 
     @Test

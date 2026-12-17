@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.bespectacledcyborg.remoteexplorer.data.tags.TRANSLATED_ROOT
 import com.bespectacledcyborg.remoteexplorer.ui.components.IconType
 import com.bespectacledcyborg.remoteexplorer.utils.Utils
 import com.bespectacledcyborg.remoteexplorer.utils.Utils.BROWSEABLE_TYPES
@@ -140,6 +141,9 @@ interface LocalDatabaseDao {
                 "GROUP BY g.canonical"
     )
     fun getTags(): List<LocalTagWithMetadata>
+
+    @Query("SELECT tag FROM LocalTag")
+    fun getKnownTags(): List<String>
 
     @Insert(entity = LocalTag::class, onConflict = OnConflictStrategy.IGNORE)
     fun addTag(tag: LocalTag)
@@ -534,15 +538,16 @@ data class LocalTag(
 data class LocalTagWithMetadata(
     val tag: String,
     val count: Int,
-    /** The alias group [tag] stands for, or null when it is in none. */
     val canonical: String? = null,
 ) {
-    /**
-     * What the list shows. A group's canonical names the concept (`clothes/pantyhose`), where
-     * [tag] is only whichever member sorted first. A canonical still waiting for a root is
-     * spelled `?/value`; the `?/` is the editor's marker, not part of the name.
-     */
-    val label: String get() = canonical?.removePrefix("?/") ?: tag
+    val isTranslated: Boolean get() = canonical?.startsWith(TRANSLATED_ROOT) == true
+
+    val label: String
+        get() = canonical?.removePrefix(if (isTranslated) TRANSLATED_ROOT else UNROOTED) ?: tag
+
+    private companion object {
+        const val UNROOTED = "?/"
+    }
 }
 
 /** [tag] and one other tag in its alias group. */

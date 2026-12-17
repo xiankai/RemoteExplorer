@@ -19,6 +19,18 @@ class TagLabelsTest {
     }
 
     @Test
+    fun `a translated tag shows both languages whole, slashes included`() {
+        val tags = listOf(
+            LocalTagWithMetadata("FGO", 2, canonical = "translated/FGO · Fate/Grand Order"),
+            LocalTagWithMetadata("priest", 3, canonical = "translated/僧侶 / 神官 · priest"),
+        )
+        assertEquals(
+            mapOf("FGO" to "FGO · Fate/Grand Order", "priest" to "僧侶 / 神官 · priest"),
+            displayLabels(tags),
+        )
+    }
+
+    @Test
     fun `labels that would read the same keep their roots`() {
         val tags = listOf(
             LocalTagWithMetadata("twintails", 3, canonical = "female/twintails"),

@@ -114,7 +114,7 @@ log="$index/index.ndjson"
   printf '%s\n' '{"scope":"dir","path":"gallery-dl/pixiv/[999] deleted gallery","site":"pixiv","tags":["gone"],"files":0,"deleted":true,"mtime":1790047800}'
   printf '%s\n' '{"scope":"dir","path":"gallery-dl/pixiv/[137128361] 羽衣狐","site":"pixiv","site_id":"137128361","title":"羽衣狐","tags":["Original","羽衣狐","再掲"],"files":2,"mtime":1790047900,"dir_mtime":1790047910,"annotations":["narration"],"added_at":1790047563}'
   printf '%s\n' '{"scope":"dir","path":"gallery-dl/pixiv/[360] empty gallery","site":"pixiv","tags":["orphaned"],"files":0,"mtime":1790047950,"added_at":1790047950}'
-  printf '%s\n' '{"scope":"dir","path":"gallery-dl/examplebooru/[artist] another gallery","site":"examplebooru","site_id":"992","title":"another gallery","token":"cafef00d","tags":["artist:someone","character:hagoromo gitsune"],"files":1,"mtime":1790048000,"added_at":1790048000}'
+  printf '%s\n' '{"scope":"dir","path":"gallery-dl/examplebooru/[artist] another gallery","site":"examplebooru","site_id":"992","title":"another gallery","token":"cafef00d","tags":["artist:someone","character:hagoromo gitsune","Repost"],"files":1,"mtime":1790048000,"added_at":1790048000}'
   printf '%s\n' '{"scope":"dir","path":"Photos","site":"folder","tags":[],"files":5,"mtime":1790048100,"added_at":1790048100}'
   printf '%s\n' '{"scope":"file","path":"Videos/clip.mp4","site":"folder","tags":["creator:somebody","female:glasses"],"mtime":1790048200}'  # stack-reviewer-ignore: same shape as the single.jpg file-scope record above, which carries no files or added_at either; the tablet run read both tags off this record
 } >> "$log"
@@ -141,7 +141,7 @@ aliases="$index/aliases.ndjson"
   printf '%s\n' '{"canonical": "franchise/touhou project", "confidence": "high", "members": ["parody:touhou project", "touhou project", "東方Project"], "needs_root": false, "sources": ["translated_name"]}'
 } > "$aliases"
 groups=$(wc -l < "$aliases" | tr -d ' ')
-printf '{\n  "schema": 1,\n  "generation": 1,\n  "groups": %s,\n  "queued": 0,\n  "overrides": 0,\n  "built_at": "2026-09-26T12:42:49+0900"\n}\n' \
+printf '{\n  "schema": 1,\n  "generation": 1,\n  "groups": %s,\n  "queued": 0,\n  "overrides": 0,\n  "built_at": "2026-09-26T12:42:49+0900",\n  "labels": {"再掲": "repost"}\n}\n' \
   "$groups" > "$index/aliases.meta.json"
 
 annotations="$index/annotations.ndjson"

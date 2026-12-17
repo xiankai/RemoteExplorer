@@ -97,7 +97,11 @@ root. Three independent parts, each with its own contract:
   name, so the list shows it — minus the `?/` the editor puts on one still waiting for a root.
   The meta also carries `hidden`: tags hidden in the editor, groups already expanded. They
   arrive with the groups into `TagHidden` and are left out of the tag list, not out of a
-  gallery's own tags.
+  gallery's own tags. It also carries `labels`, pixiv's own English for its tags. A labelled
+  tag in no group becomes a provisional one at ingest (`translatedGroups`), stored as
+  `translated/騎乗位 · cowgirl position`, so it lists as one entry and any raw tag spelling
+  that English joins it. A tag whose English only names an existing group is not merged: that
+  is a question for the editor.
 
 - `annotations.ndjson` and `annotations.meta.json` — author captions,
   read with the same generation/byte-offset protocol as the index, keyed by `path` + `id`,
