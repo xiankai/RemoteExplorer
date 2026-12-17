@@ -1,0 +1,31 @@
+package com.bespectacledcyborg.remoteexplorer.data
+
+import com.bespectacledcyborg.remoteexplorer.data.db.SourceLink
+import java.net.URI
+
+data class SourcePage(val url: String, val site: String, val label: String)
+
+private val SITE_NAMES = mapOf(
+    "pixiv.net" to "pixiv",
+    "patreon.com" to "Patreon",
+    "booth.pm" to "BOOTH",
+    "exhentai.org" to "ExHentai",
+    "e-hentai.org" to "E-Hentai",
+    "nhentai.net" to "nhentai",
+)
+
+fun sourcePages(link: SourceLink?): List<SourcePage> {
+    val own = link?.url?.let { sourcePage(it, "Open original") }
+    val original = link?.original?.let { sourcePage(it, "Open original") }
+    return when {
+        original == null || original.url == own?.url -> listOfNotNull(own)
+        else -> listOfNotNull(original, own?.copy(label = "Open this copy's page"))
+    }
+}
+
+private fun sourcePage(url: String, label: String): SourcePage? {
+    val address = runCatching { URI(url) }.getOrNull() ?: return null
+    if (address.scheme?.lowercase() !in setOf("http", "https")) return null
+    val host = address.host?.lowercase()?.removePrefix("www.") ?: return null
+    return SourcePage(url, SITE_NAMES[host] ?: host, label)
+}

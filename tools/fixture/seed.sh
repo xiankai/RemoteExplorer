@@ -112,10 +112,10 @@ log="$index/index.ndjson"
   printf '%s\n' '{"scope":"dir","path":"gallery-dl/examplebooru/[artist] a gallery (with parens)","site":"examplebooru","site_id":"991","title":"a gallery","token":"deadbeef","tags":["artist:someone","character:hagoromo gitsune","female:glasses","parody:touhou project"],"files":2,"mtime":1790047600,"added_at":1790047600}'
   printf '%s\n' '{"scope":"file","path":"gallery-dl/patreon/loose files/single.jpg","site":"patreon","tags":["creator:somebody"],"mtime":1790047700}'
   printf '%s\n' '{"scope":"dir","path":"gallery-dl/pixiv/[999] deleted gallery","site":"pixiv","tags":["gone"],"files":0,"deleted":true,"mtime":1790047800}'
-  printf '%s\n' '{"scope":"dir","path":"gallery-dl/pixiv/[137128361] 羽衣狐","site":"pixiv","site_id":"137128361","title":"羽衣狐","tags":["Original","羽衣狐","再掲"],"files":2,"mtime":1790047900,"dir_mtime":1790047910,"annotations":["narration"],"added_at":1790047563}'
+  printf '%s\n' '{"scope":"dir","path":"gallery-dl/pixiv/[137128361] 羽衣狐","site":"pixiv","site_id":"137128361","title":"羽衣狐","tags":["Original","羽衣狐","再掲"],"files":2,"mtime":1790047900,"dir_mtime":1790047910,"annotations":["narration"],"added_at":1790047563,"url":"https://www.pixiv.net/artworks/137128361"}'
   printf '%s\n' '{"scope":"dir","path":"gallery-dl/pixiv/[360] empty gallery","site":"pixiv","tags":["orphaned"],"files":0,"mtime":1790047950,"added_at":1790047950}'
-  printf '%s\n' '{"scope":"dir","path":"gallery-dl/examplebooru/[artist] another gallery","site":"examplebooru","site_id":"992","title":"another gallery","token":"cafef00d","tags":["artist:someone","character:hagoromo gitsune","Repost"],"files":1,"mtime":1790048000,"added_at":1790048000}'
-  printf '%s\n' '{"scope":"dir","path":"Photos","site":"folder","tags":[],"files":5,"mtime":1790048100,"added_at":1790048100}'
+  printf '%s\n' '{"scope":"dir","path":"gallery-dl/examplebooru/[artist] another gallery","site":"examplebooru","site_id":"992","title":"another gallery","token":"cafef00d","tags":["artist:someone","character:hagoromo gitsune","Repost"],"files":1,"mtime":1790048000,"added_at":1790048000,"url":"https://exhentai.org/g/992/cafef00d/","original":"https://www.pixiv.net/artworks/137128361"}'
+  printf '%s\n' '{"scope":"dir","path":"Photos","site":"folder","tags":[],"files":5,"mtime":1790048100,"added_at":1790048100,"file_urls":{"beach.jpg":"https://www.patreon.com/posts/1"}}'
   printf '%s\n' '{"scope":"file","path":"Videos/clip.mp4","site":"folder","tags":["creator:somebody","female:glasses"],"mtime":1790048200}'  # stack-reviewer-ignore: same shape as the single.jpg file-scope record above, which carries no files or added_at either; the tablet run read both tags off this record
 } >> "$log"
 

@@ -28,7 +28,7 @@ MainActivity ── ViewModelProvider.Factory (hand-wired DI, MainActivity.kt)
        Repositories: File / Server / Connection / Tag / Settings / ThumbnailManager
        DataSources:  RoutingFileDataSource ─┬ SambaFileDataSource (SMBJ)
                                             └ LocalFileDataSource (java.io.File)
-                     LocalDatabaseDataSource (Room v20)
+                     LocalDatabaseDataSource (Room v28)
 ```
 
 **Two kinds of connection.** A `Connection` is an SMB share or, with `type = LOCAL`, a folder
@@ -88,6 +88,9 @@ root. Three independent parts, each with its own contract:
   offset (`TagIndexIngest`); a different one → full pull that *replaces* the connection's
   rows. A resume whose first line will not parse means the log was replaced underneath,
   and re-pulls.
+  A directory record also carries where it came from: `url`, `original` on a duplicate, and
+  `file_urls` for files that came from elsewhere. `SourceLink` holds one row per folder
+  (empty `filename`) or file, and "Open original" uses a file's own link before its folder's.
 - `aliases.ndjson` and `aliases.meta.json` — groups of raw tags that mean the same thing
   (`眼鏡` ↔ `female:glasses`). Rewritten whole on every build and the generation bumps
   every time, so there is no offset: a new generation replaces the connection's `TagAlias`

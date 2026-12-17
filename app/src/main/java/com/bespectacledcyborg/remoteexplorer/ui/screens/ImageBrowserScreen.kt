@@ -32,7 +32,9 @@ import com.bespectacledcyborg.remoteexplorer.ui.viewmodels.ExplorerViewModel
 import com.bespectacledcyborg.remoteexplorer.data.Caption
 import com.bespectacledcyborg.remoteexplorer.data.TagChip
 import com.bespectacledcyborg.remoteexplorer.data.db.LocalTag
+import com.bespectacledcyborg.remoteexplorer.ui.components.SourcePageButton
 import com.bespectacledcyborg.remoteexplorer.ui.components.TagStrip
+import com.bespectacledcyborg.remoteexplorer.ui.components.rememberSourcePages
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -142,6 +144,8 @@ fun ImageBrowserScreen(
             value = shownImage?.let { explorerViewModel.tagsFor(it) }.orEmpty()
         }
 
+        val sourcePages = rememberSourcePages(shownImage, explorerViewModel::sourcePagesFor)
+
         AnimatedVisibility(
             visible = chromeVisible && images.isNotEmpty(),
             enter = fadeIn(),
@@ -183,6 +187,7 @@ fun ImageBrowserScreen(
                             modifier = Modifier.weight(1f, fill = false),
                         )
                     }
+                    SourcePageButton(sourcePages)
                     if (galleryCaption != null) {
                         IconButton(onClick = { explorerViewModel.setShowCaptions(!showCaptions) }) {
                             Icon(

@@ -73,6 +73,8 @@ abstract class PathMoveDao {
         moveFileTagSubtree(connectionId, from, to)
         moveDirTags(connectionId, from, to)
         moveIndexedDirectories(connectionId, from, to)
+        moveSourceLinkEntry(connectionId, fromParent, fromName, toParent, toName)
+        moveSourceLinkSubtree(connectionId, from, to)
         moveAnnotationKinds(connectionId, from, to)
         moveAnnotations(connectionId, from, to)
     }
@@ -156,6 +158,21 @@ abstract class PathMoveDao {
         AND (parentPath = :from OR substr(parentPath, 1, length(:from) + 1) = :from || '/')"""
     )
     protected abstract suspend fun moveIndexedDirectories(connectionId: Int, from: String, to: String)
+
+    @Query(
+        """UPDATE OR REPLACE SourceLink SET parentPath = :toParent, filename = :toName
+        WHERE connectionId = :connectionId AND parentPath = :fromParent AND filename = :fromName"""
+    )
+    protected abstract suspend fun moveSourceLinkEntry(
+        connectionId: Int, fromParent: String, fromName: String, toParent: String, toName: String,
+    )
+
+    @Query(
+        """UPDATE OR REPLACE SourceLink SET parentPath = :to || substr(parentPath, length(:from) + 1)
+        WHERE connectionId = :connectionId
+        AND (parentPath = :from OR substr(parentPath, 1, length(:from) + 1) = :from || '/')"""
+    )
+    protected abstract suspend fun moveSourceLinkSubtree(connectionId: Int, from: String, to: String)
 
     @Query(
         """UPDATE OR REPLACE DirAnnotationKind SET parentPath = :to || substr(parentPath, length(:from) + 1)
