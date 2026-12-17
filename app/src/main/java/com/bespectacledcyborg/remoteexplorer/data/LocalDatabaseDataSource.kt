@@ -93,6 +93,9 @@ class LocalDatabaseDataSource(
         }
     }
 
+    suspend fun getKnownTags(): List<String> =
+        withContext(dispatcher) { localDatabaseDao.getKnownTags() }
+
     suspend fun getTagsOn(connectionId: Int, directory: String, filename: String?): List<LocalTagWithMetadata> =
         withContext(dispatcher) { localDatabaseDao.getTagsOn(connectionId, directory, filename) }
 

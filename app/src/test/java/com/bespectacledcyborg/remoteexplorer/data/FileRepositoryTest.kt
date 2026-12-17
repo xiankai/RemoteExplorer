@@ -817,6 +817,7 @@ private class FakeLocalDatabaseDao(
     ): List<String> = notUsed()
 
     override fun getTags(): List<LocalTagWithMetadata> = notUsed()
+    override fun getKnownTags(): List<String> = notUsed()
     override fun addTag(tag: LocalTag) = notUsed()
     override fun addFileTagRelation(relation: com.bespectacledcyborg.remoteexplorer.data.db.FileTagRelation) =
         notUsed()
