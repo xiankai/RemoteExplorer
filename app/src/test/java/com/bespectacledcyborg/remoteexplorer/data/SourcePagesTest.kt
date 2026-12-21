@@ -29,6 +29,15 @@ class SourcePagesTest {
     }
 
     @Test
+    fun `only a duplicate's own page is marked as the copy`() {
+        assertEquals(
+            listOf(false, true),
+            sourcePages(SourceLink(1, "g/one", "", exhentai, pixiv)).map { it.isCopy },
+        )
+        assertEquals(listOf(false), sourcePages(SourceLink(1, "g/one", "", pixiv, null)).map { it.isCopy })
+    }
+
+    @Test
     fun `an original that is the same page is offered once`() {
         assertEquals(listOf(Triple("Open original", "pixiv", pixiv)), pages(pixiv, original = pixiv))
     }

@@ -327,6 +327,7 @@ fun ExplorerScreen(
     BackHandler(enabled = searchActive) { explorerViewModel.clearSearch() }
 
     val folderTags by explorerViewModel.folderTagsState.collectAsState()
+    val folderSourcePages by explorerViewModel.folderSourcePagesState.collectAsState()
 
     val openTagLabel by explorerViewModel.openTagLabelState.collectAsState()
     Scaffold(
@@ -483,6 +484,8 @@ fun ExplorerScreen(
             TagStrip(
                 tags = folderTags,
                 onOpenTag = { explorerViewModel.getFilesWithTag(LocalTag(it.tag)) },
+                sourcePages = folderSourcePages,
+                collapseKey = pathState,
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .navigationBarsPadding()
