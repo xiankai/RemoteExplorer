@@ -3,7 +3,7 @@ package com.bespectacledcyborg.remoteexplorer.data
 import com.bespectacledcyborg.remoteexplorer.data.db.SourceLink
 import java.net.URI
 
-data class SourcePage(val url: String, val site: String, val label: String)
+data class SourcePage(val url: String, val site: String, val label: String, val isCopy: Boolean = false)
 
 private val SITE_NAMES = mapOf(
     "pixiv.net" to "pixiv",
@@ -19,7 +19,7 @@ fun sourcePages(link: SourceLink?): List<SourcePage> {
     val original = link?.original?.let { sourcePage(it, "Open original") }
     return when {
         original == null || original.url == own?.url -> listOfNotNull(own)
-        else -> listOfNotNull(original, own?.copy(label = "Open this copy's page"))
+        else -> listOfNotNull(original, own?.copy(label = "Open this copy's page", isCopy = true))
     }
 }
 

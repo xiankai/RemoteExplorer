@@ -961,6 +961,30 @@ class ExplorerViewModel(
             .flowOn(Dispatchers.IO)
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    val folderSourcePagesState: StateFlow<List<SourcePage>> =
+        combine(_connection, _path, pairingsState, _tagsRefreshed) { connection, path, _, _ ->  // stack-reviewer-ignore: pairingsState and _tagsRefreshed are triggers only, as in folderTagsState
+            connection to path
+        }
+            .map { (connection, path) ->
+                if (connection == null || isPseudoFolder(path)) {
+                    emptyList()
+                } else {
+                    folderSourcePages(pairingRepository.current().canonicalize(connection.id, path))
+                }
+            }
+            .flowOn(Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private suspend fun folderSourcePages(folder: FileIdentity): List<SourcePage> =
+        try {
+            tagRepository.sourcePagesOf(folder)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("ExplorerViewModel", "Could not read the source of ${folder.path}", e)
+            emptyList()
+        }
+
     suspend fun tagsFor(image: LocalFile): List<TagChip> {
         val gallery = pairingRepository.current().canonicalize(image.connectionId, image.parentPath)
         return tagChipsOn(gallery, image.filename, listedTagChips.value)

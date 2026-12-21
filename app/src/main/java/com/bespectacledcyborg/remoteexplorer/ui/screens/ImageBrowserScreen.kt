@@ -174,6 +174,7 @@ fun ImageBrowserScreen(
                         onTagOpened()
                     },
                     onDark = true,
+                    collapseKey = shownImage?.parentPath,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {

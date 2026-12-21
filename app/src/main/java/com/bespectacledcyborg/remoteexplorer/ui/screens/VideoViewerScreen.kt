@@ -112,6 +112,7 @@ private fun VideoPage(
                 tags = tags,
                 onOpenTag = onOpenTag,
                 onDark = true,
+                collapseKey = video.fullPath(),
                 modifier = Modifier.padding(bottom = 4.dp),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
