@@ -61,13 +61,14 @@ class AliasFileTagSource(
             Log.w(TAG, "${TagIndex.ALIASES} has $lines lines and no usable group; keeping the old ones")
             return TagIndexProgress.NOTHING
         }
+        val grouped = withCanonicalsAsMembers(groups)
         val translated = translatedGroups(
             labels = meta.labels,
-            grouped = groups.flatMapTo(mutableSetOf()) { it.members },
+            grouped = grouped.flatMapTo(mutableSetOf()) { it.members },
             hidden = meta.hidden.toSet(),
             known = localDatabaseDataSource.getKnownTags(),
         )
-        val aliases = (groups + translated).flatMap { group ->
+        val aliases = (grouped + translated).flatMap { group ->
             group.members.map { TagAlias(connectionId, tag = it, canonical = group.canonical) }
         }
 
@@ -108,6 +109,14 @@ data class TagAliasGroup(
     val canonical: String,
     val members: List<String>,
 )
+
+internal fun withCanonicalsAsMembers(groups: List<TagAliasGroup>): List<TagAliasGroup> {
+    val membersOfSomeGroup = groups.flatMapTo(mutableSetOf()) { it.members }
+    return groups.map { group ->
+        if (group.canonical in membersOfSomeGroup) group
+        else group.copy(members = group.members + group.canonical)
+    }
+}
 
 /**
  * Parses one line, or returns null for one this build cannot use.

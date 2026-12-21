@@ -120,6 +120,36 @@ class AliasFileTagSourceTest {
     }
 
     @Test
+    fun `a gallery tagged with only the group's own name is listed and counted under it`() = runTest {
+        dao.applyDirectoryTags(1, "gallery-dl/examplebooru/6", listOf("female/glasses"), deleted = false)
+        files.meta = meta(7)
+        files.aliases = glassesGroup
+        source.index(1, reindexAll = false, limit = 50)
+
+        assertEquals(mapOf("female/glasses" to 3), dao.getTags().associate { it.label to it.count })
+        assertEquals(
+            listOf("gallery-dl/examplebooru/2", "gallery-dl/examplebooru/6", "gallery-dl/pixiv/1"),
+            widened("female/glasses"),
+        )
+        assertEquals(widened("female/glasses"), widened("眼鏡"))
+    }
+
+    @Test
+    fun `a canonical that is a member of another group stays in that group`() = runTest {
+        dao.applyDirectoryTags(1, "gallery-dl/pixiv/7", listOf("メガネ"), deleted = false)
+        files.meta = meta(7)
+        files.aliases = glassesGroup + "\n" +
+                """{"canonical": "female:glasses", "members": ["メガネ", "megane"]}"""
+        source.index(1, reindexAll = false, limit = 50)
+
+        assertEquals(
+            listOf("gallery-dl/examplebooru/2", "gallery-dl/pixiv/1"),
+            widened("female:glasses"),
+        )
+        assertEquals(listOf("gallery-dl/pixiv/7"), widened("メガネ"))
+    }
+
+    @Test
     fun `does nothing while the generation is unchanged`() = runTest {
         files.meta = meta(7)
         files.aliases = glassesGroup
