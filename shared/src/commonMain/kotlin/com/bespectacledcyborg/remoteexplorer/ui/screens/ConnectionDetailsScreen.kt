@@ -1,6 +1,7 @@
 package com.bespectacledcyborg.remoteexplorer.ui.screens
 
 import com.bespectacledcyborg.remoteexplorer.ui.platform.rememberAllFilesAccess
+import com.bespectacledcyborg.remoteexplorer.utils.supportsLocalFolders
 import com.bespectacledcyborg.remoteexplorer.utils.nowInstant
 import com.bespectacledcyborg.remoteexplorer.utils.Log
 import androidx.compose.foundation.layout.Arrangement
@@ -165,7 +166,7 @@ fun ConnectionDetailsScreen(
                 // Only while adding. An existing connection keeps its kind: its id already
                 // keys a cached listing, tags and thumbnails, all of which describe what it
                 // pointed at, and none of which would be true of the other kind.
-                if (connection == null) {
+                if (connection == null && supportsLocalFolders) {
                     Row(modifier = Modifier.fillMaxWidth()) {
                         FilterChip(
                             selected = type == ConnectionType.SMB,
@@ -282,7 +283,7 @@ fun ConnectionDetailsScreen(
 
                 // Only for a saved connection: a pairing names both sides by id, and a
                 // connection being added has none yet.
-                if (connection != null) {
+                if (connection != null && supportsLocalFolders) {
                     Spacer(modifier = Modifier.height(24.dp))
                     PairingSection(
                         connection = connection,

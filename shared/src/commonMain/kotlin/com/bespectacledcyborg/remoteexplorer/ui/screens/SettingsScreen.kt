@@ -2,6 +2,7 @@ package com.bespectacledcyborg.remoteexplorer.ui.screens
 
 import com.bespectacledcyborg.remoteexplorer.ui.platform.screenWidthDp
 import com.bespectacledcyborg.remoteexplorer.ui.platform.textClip
+import com.bespectacledcyborg.remoteexplorer.utils.supportsLocalFolders
 import com.bespectacledcyborg.remoteexplorer.ui.components.LocalAppVersion
 import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.TimeZone
@@ -151,39 +152,10 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Box {
-                var selectingVolume by remember { mutableStateOf(false) }
-                val volumes = remember(selectingVolume) {
-                    settingsViewModel.thumbnailVolumes()
-                }
-                val chosen = volumes.firstOrNull { it.id == settings.thumbnailCacheVolume }
-
-                TextButton(
-                    onClick = { selectingVolume = !selectingVolume },
-                    content = {
-                        Text(
-                            "Thumbnail Cache: " +
-                                    (chosen?.label ?: "${settings.thumbnailCacheVolume} (not available)")
-                        )
-                    },
-                )
-                DropdownMenu(
-                    expanded = selectingVolume,
-                    onDismissRequest = { selectingVolume = false },
-                ) {
-                    volumes.forEach { volume ->
-                        DropdownMenuItem(
-                            text = { Text("${volume.label} — ${volume.freeBytes / (1024 * 1024 * 1024)} GB free") },
-                            onClick = {
-                                settingsViewModel.setThumbnailCacheVolume(volume.id)
-                                selectingVolume = false
-                            },
-                        )
-                    }
-                }
+            if (supportsLocalFolders) {
+                ThumbnailCacheLocation(settingsViewModel, settings.thumbnailCacheVolume)
+                Spacer(modifier = Modifier.height(16.dp))
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             Box {
                 var selectingDayStart by remember { mutableStateOf(false) }
@@ -379,3 +351,38 @@ private fun FirstPageFoldersField(folders: String, onSave: (String) -> Unit) {
 }
 
 private fun clockTime(minutes: Int): String = listOf(minutes / 60, minutes % 60).joinToString(":") { it.toString().padStart(2, '0') }
+
+@Composable
+private fun ThumbnailCacheLocation(settingsViewModel: SettingsViewModel, currentVolume: String?) {
+    Box {
+        var selectingVolume by remember { mutableStateOf(false) }
+        val volumes = remember(selectingVolume) {
+            settingsViewModel.thumbnailVolumes()
+        }
+        val chosen = volumes.firstOrNull { it.id == currentVolume }
+
+        TextButton(
+            onClick = { selectingVolume = !selectingVolume },
+            content = {
+                Text(
+                    "Thumbnail Cache: " +
+                            (chosen?.label ?: "${currentVolume} (not available)")
+                )
+            },
+        )
+        DropdownMenu(
+            expanded = selectingVolume,
+            onDismissRequest = { selectingVolume = false },
+        ) {
+            volumes.forEach { volume ->
+                DropdownMenuItem(
+                    text = { Text("${volume.label} — ${volume.freeBytes / (1024 * 1024 * 1024)} GB free") },
+                    onClick = {
+                        settingsViewModel.setThumbnailCacheVolume(volume.id)
+                        selectingVolume = false
+                    },
+                )
+            }
+        }
+    }
+}

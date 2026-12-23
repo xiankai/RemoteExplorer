@@ -30,7 +30,7 @@ private fun imageOkHttpClient(): OkHttpClient {
         .build()
 }
 
-internal fun imageHttpClient() = HttpClient(OkHttp) {
+internal actual fun imageHttpClient(): HttpClient = HttpClient(OkHttp) {
     engine {
         dispatcher = imageRequestThreads
         preconfigured = imageOkHttpClient()

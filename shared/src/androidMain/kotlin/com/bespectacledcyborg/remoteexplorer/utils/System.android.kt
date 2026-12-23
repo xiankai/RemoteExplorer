@@ -9,3 +9,5 @@ internal actual fun secureRandomBytes(count: Int): ByteArray = ByteArray(count).
 internal actual fun availablePort(): Int = ServerSocket(0).use { it.localPort }
 
 internal actual fun isReadableFolder(path: String): Boolean = File(path).let { it.isDirectory && it.canRead() }
+
+actual val supportsLocalFolders: Boolean = true

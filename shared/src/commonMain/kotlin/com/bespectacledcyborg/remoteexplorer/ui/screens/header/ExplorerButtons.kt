@@ -66,6 +66,7 @@ import com.bespectacledcyborg.remoteexplorer.ui.components.columnsLabel
 import com.bespectacledcyborg.remoteexplorer.ui.platform.screenWidthDp
 import com.bespectacledcyborg.remoteexplorer.ui.viewmodels.ExplorerViewModel
 import com.bespectacledcyborg.remoteexplorer.ui.screens.ShownSide
+import com.bespectacledcyborg.remoteexplorer.utils.supportsLocalFolders
 import com.bespectacledcyborg.remoteexplorer.data.SortType
 import com.bespectacledcyborg.remoteexplorer.data.newestAdditionsPath
 import com.bespectacledcyborg.remoteexplorer.data.tagPrefix
@@ -75,7 +76,8 @@ fun ExplorerButtons(
     explorerViewModel: ExplorerViewModel,
     onOpenTagsScreen: () -> Unit,
 ) {
-    val order by explorerViewModel.topBarOrderState.collectAsState()
+    val storedOrder by explorerViewModel.topBarOrderState.collectAsState()
+    val order = storedOrder.filter { supportsLocalFolders || it != TopBarAction.SIDE }
     var rearranging by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = rearranging) { rearranging = false }

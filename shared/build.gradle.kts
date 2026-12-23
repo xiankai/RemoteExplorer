@@ -32,7 +32,21 @@ kotlin {
         }
     }
 
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+            binaryOption("bundleId", "com.bespectacledcyborg.remoteexplorer.shared")
+        }
+    }
+
     sourceSets {
+        matching { it.name.startsWith("ios") }.configureEach {
+            languageSettings {
+                optIn("kotlinx.cinterop.BetaInteropApi")
+                optIn("kotlinx.cinterop.ExperimentalForeignApi")
+            }
+        }
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
@@ -62,6 +76,7 @@ kotlin {
             api(libs.sketch.http.ktor3)
             implementation(libs.zoomimage.compose.sketch4)
 
+            implementation(libs.ktor.client.core)
             implementation(libs.ktor.server.core)
         }
         androidMain.dependencies {
@@ -80,6 +95,14 @@ kotlin {
             implementation(libs.metadata.extractor)
             implementation(libs.sentry.android.core)
             api(libs.work.runtime.ktx)
+        }
+        iosMain {
+            dependencies {
+                implementation(libs.jb.compose.ui.backhandler)
+                implementation(libs.ktor.client.darwin)
+                implementation(libs.ktor.server.cio)
+                implementation(libs.sqlite.bundled)
+            }
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)
@@ -110,6 +133,8 @@ ksp {
 
 dependencies {
     add("kspAndroid", libs.room.compiler)
+    add("kspIosArm64", libs.room.compiler)
+    add("kspIosSimulatorArm64", libs.room.compiler)
 }
 
 compose.resources {
