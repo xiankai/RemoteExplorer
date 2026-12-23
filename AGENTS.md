@@ -19,10 +19,22 @@ code as deliberate but undocumented — several oddities below turned out to be 
 
 ## Architecture
 
-Single `:app` module, Kotlin + Compose + Material3, manual DI, roughly clean-architecture:
+Two modules, Kotlin Multiplatform + Compose Multiplatform + Material3, manual DI, roughly
+clean-architecture (#141):
+
+- **`:shared`** holds everything portable in `commonMain`: UI, view models, repositories, Room
+  and the tag index. `androidMain` has what is Android's alone: SMBJ, the local-folder source,
+  Keystore, WorkManager, the thumbnail decoders and the Jetty engine.
+- **`:androidApp`** is `MainActivity`, the manifest, launcher resources, signing, Sentry's
+  plugin and the FFmpeg native build, which the multiplatform library plugin cannot do.
+
+Common code reaches the platform through `AppPlatform` (`AppGraph.kt`), which hands over whole
+services, and through small `expect` functions in `utils/`, `data/` and `ui/platform/`. Nothing
+in `commonMain` may name `java.*` or `android.*`; with only an Android target the compiler does
+not catch it.
 
 ```
-MainActivity ── ViewModelProvider.Factory (hand-wired DI, MainActivity.kt)
+MainActivity ── AppGraph (hand-wired DI, commonMain) ── AppPlatform (AndroidPlatform)
   ├ ExplorerViewModel   path/nav stack, files, connections, tags, thumbnails, sort/filter
   └ SettingsViewModel
        Repositories: File / Server / Connection / Tag / Settings / ThumbnailManager
@@ -121,7 +133,7 @@ absent — an unreadable meta is deliberately treated as no meta. The tag list s
 per alias group, labelled by its canonical, and counts what opening it lists across the whole
 group.
 
-**Native.** Prebuilt FFmpeg 7.1.1 (`app/src/main/cpp/ffmpeg/`, LGPL, rebuilt from source by `tools/ffmpeg/build.sh`; see `THIRD_PARTY_NOTICES.md`) plus a JNI wrapper that decodes the
+**Native.** Prebuilt FFmpeg 7.1.1 (`androidApp/src/main/cpp/ffmpeg/`, LGPL, rebuilt from source by `tools/ffmpeg/build.sh`; see `THIRD_PARTY_NOTICES.md`) plus a JNI wrapper that decodes the
 first video frame. It is the *second* video decoder: `PlatformVideoThumbnailSource` goes
 first and is cheaper, and FFmpeg covers what the device has no codec for — about 7.6% of the
 real library is DivX/Xvid `.avi`, which is why the native build cannot be deleted (#41).
@@ -202,8 +214,10 @@ Requires: JDK 21, SDK 37, NDK 27.2.12479018, cmake 3.22.1, and an **arm64** devi
   `tools/bench/thumbnails.sh --cache-dir`. A harness that assumes `cache/thumbnails` clears
   nothing, passes its own "cache is empty" check, and then measures cache hits as if they
   were work.
+- **DAO functions are `suspend` or return a `Flow`.** Room refuses a blocking one in
+  `commonMain` as soon as a non-Android target exists.
 - **Room schema directories are named after the database CLASS**, e.g.
-  `app/schemas/com.bespectacledcyborg.remoteexplorer.data.db.AppDatabase/`. Room reads only
+  `shared/schemas/com.bespectacledcyborg.remoteexplorer.data.db.AppDatabase/`. Room reads only
   the directory matching the current fully-qualified name, so schemas left behind by a
   package rename are unreachable, not history. The live ones are load-bearing: deleting
   `5.json` would break `AutoMigration(5, 6)` at compile time.
@@ -286,7 +300,7 @@ not run the result anyway. `assembleDebug` is covered on a developer machine by
 
 `-Prex.skipNative` is what achieves that, and it is load-bearing. Inspecting the task graph
 is **not** sufficient to conclude the NDK is unused: no CMake task enters the graph for
-`lintDebug` or `testDebugUnitTest`, yet merely *declaring* `externalNativeBuild` makes AGP
+`lintDebug` or the unit tests, yet merely *declaring* `externalNativeBuild` makes AGP
 resolve `ndkVersion` at configuration time, so an unguarded run downloads the whole NDK to
 compile nothing. That mistake shipped once and was caught by reading a CI log. Measured on
 `lintDebug --dry-run --info`: 76 NDK references without the flag, zero with it.
@@ -325,10 +339,9 @@ Not yet fixed, roughly by user-visible impact:
 
    The migration tests run under **Robolectric as JVM unit tests**, not on a device, because
    `MigrationTestHelper` needs an `Instrumentation` but CI has no emulator — so they sit
-   inside `testDebugUnitTest`, which CI already runs. Robolectric serves the *variant's*
-   merged assets, which is why the exported schemas are attached to the `debug` source set in
-   `build.gradle.kts`: a `test` source set entry is invisible to it, and `main` would ship the
-   schemas inside the release APK.
+   inside `:shared:testAndroidHostTest`, which CI already runs. Robolectric serves the host
+   test's merged assets, which is why `shared/build.gradle.kts` adds the exported schemas to
+   the host test's `sources.assets`; adding them to `androidMain` would ship them in the APK.
 
 The entries that used to live here — search doing nothing, stacked collectors, tags not
 refreshing in-session, the two inert settings, `fallbackToDestructiveMigration()`, the dead

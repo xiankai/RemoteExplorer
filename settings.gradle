@@ -13,4 +13,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Remote Explorer"
-include ':app'
+include ':androidApp'
+include ':shared'

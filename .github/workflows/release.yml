@@ -58,7 +58,7 @@ jobs:
           set -euo pipefail
           test -n "$KEYSTORE_B64" || { echo "::error::the SIDELOAD_KEYSTORE_BASE64 secret is not set"; exit 1; }
           test -n "$KEYSTORE_PROPS" || { echo "::error::the SIDELOAD_KEYSTORE_PROPERTIES secret is not set"; exit 1; }
-          printf '%s' "$KEYSTORE_B64" | base64 -d > app/remote_explorer_keystore.jks
+          printf '%s' "$KEYSTORE_B64" | base64 -d > androidApp/remote_explorer_keystore.jks
           printf '%s\n' "$KEYSTORE_PROPS" > keystore.properties
         env:
           KEYSTORE_B64: ${{ secrets.SIDELOAD_KEYSTORE_BASE64 }}
@@ -72,8 +72,8 @@ jobs:
       - name: Verify the signature and read the version
         run: |
           set -euo pipefail
-          apk=app/build/outputs/apk/release/app-release.apk
-          [ -f "$apk" ] || { echo "::error::$apk missing: $(ls app/build/outputs/apk/release/)"; exit 1; }
+          apk=androidApp/build/outputs/apk/release/androidApp-release.apk
+          [ -f "$apk" ] || { echo "::error::$apk missing: $(ls androidApp/build/outputs/apk/release/)"; exit 1; }
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" verify --verbose "$apk" > verify.txt
           grep -q '^Verifies$' verify.txt || { cat verify.txt; echo "::error::apksigner did not verify the APK"; exit 1; }

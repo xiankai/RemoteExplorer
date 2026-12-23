@@ -12,7 +12,7 @@ used to decode the first frame of a video for its thumbnail.
 FFmpeg is licensed under the GNU Lesser General Public License, version 2.1 or later. The
 libraries are built without `--enable-gpl` or `--enable-nonfree` and link no external
 libraries. The license text is in
-[app/src/main/cpp/ffmpeg/COPYING.LGPLv2.1](app/src/main/cpp/ffmpeg/COPYING.LGPLv2.1).
+[androidApp/src/main/cpp/ffmpeg/COPYING.LGPLv2.1](androidApp/src/main/cpp/ffmpeg/COPYING.LGPLv2.1).
 
 **Source.** The unmodified source is the release tarball
 <https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz> (SHA-256

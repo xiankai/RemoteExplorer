@@ -26,7 +26,7 @@ jobs:
           cache: 'gradle'
 
       - name: Decode Keystore
-        run: echo "${{ secrets.KEYSTORE_FILE_BASE64 }}" | base64 -d > app/remote_explorer_keystore.jks
+        run: echo "${{ secrets.KEYSTORE_FILE_BASE64 }}" | base64 -d > androidApp/remote_explorer_keystore.jks
 
       - name: Set Keystore Settings
         run: echo "${{ secrets.KEYSTORE_PROPERTIES }}" > keystore.properties
@@ -42,8 +42,8 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
           packageName: com.bespectacledcyborg.remoteexplorer
-          releaseFiles: app/build/outputs/bundle/release/app-release.aab
+          releaseFiles: androidApp/build/outputs/bundle/release/androidApp-release.aab
           track: internal
           status: draft
-          #          mappingFile: app/build/outputs/mapping/release/mapping.txt
-          debugSymbols: app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib
+          #          mappingFile: androidApp/build/outputs/mapping/release/mapping.txt
+          debugSymbols: androidApp/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib

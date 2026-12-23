@@ -64,8 +64,8 @@ if [ "$build" -eq 1 ]; then
   ( cd "$root" && ./gradlew "$task" )
 fi
 
-apk="$(find "$root/app/build/outputs/apk/$variant" -name '*.apk' -print -quit)"
-[ -n "$apk" ] || { echo "no apk under app/build/outputs/apk/$variant — build first" >&2; exit 1; }
+apk="$(find "$root/androidApp/build/outputs/apk/$variant" -name '*.apk' -print -quit)"
+[ -n "$apk" ] || { echo "no apk under androidApp/build/outputs/apk/$variant — build first" >&2; exit 1; }
 
 echo "==> installing $(basename "$apk")"
 # -d allows a version DOWNGRADE. versionCode is the HEAD commit's timestamp, so with several

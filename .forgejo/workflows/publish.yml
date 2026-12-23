@@ -103,13 +103,13 @@ jobs:
         run: |
           set -euo pipefail
           # Fail here, loudly, rather than later and quietly. Release signing is OPTIONAL in
-          # app/build.gradle.kts by design (a plain clone must still build `debug`), which
+          # androidApp/build.gradle.kts by design (a plain clone must still build `debug`), which
           # means assembleRelease without a keystore SUCCEEDS and emits
           # app-release-unsigned.apk — an APK that cannot be installed. A publish job must
           # never reach that state silently.
           test -n "${KEYSTORE_B64}" || { echo "::error::SIDELOAD_KEYSTORE_BASE64 is not set — see .forgejo/workflows/publish.yml"; exit 1; }
           test -n "${KEYSTORE_PROPS}" || { echo "::error::SIDELOAD_KEYSTORE_PROPERTIES is not set"; exit 1; }
-          printf '%s' "$KEYSTORE_B64" | base64 -d > /tmp/repo/app/remote_explorer_keystore.jks
+          printf '%s' "$KEYSTORE_B64" | base64 -d > /tmp/repo/androidApp/remote_explorer_keystore.jks
           printf '%s\n' "$KEYSTORE_PROPS" > /tmp/repo/keystore.properties
         env:
           KEYSTORE_B64: ${{ secrets.SIDELOAD_KEYSTORE_BASE64 }}
@@ -136,9 +136,9 @@ jobs:
           # because "a file exists" is not the property that matters. Verified locally that
           # an unsigned build produces exactly this name and that apksigner reports
           # "DOES NOT VERIFY / Missing META-INF/MANIFEST.MF" for it.
-          apk=app/build/outputs/apk/release/app-release.apk
+          apk=androidApp/build/outputs/apk/release/androidApp-release.apk
           [ -f "$apk" ] || {
-            echo "::error::$apk missing — outputs were: $(ls app/build/outputs/apk/release/)"
+            echo "::error::$apk missing — outputs were: $(ls androidApp/build/outputs/apk/release/)"
             exit 1
           }
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk" \
@@ -153,7 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           cd /tmp/repo
-          apk=app/build/outputs/apk/release/app-release.apk
+          apk=androidApp/build/outputs/apk/release/androidApp-release.apk
           api="${GITHUB_SERVER_URL}/api/v1/repos/${GITHUB_REPOSITORY}"
           # NO `| head -1` HERE, and no pipe into awk either. aapt2 keeps writing after the
           # first line, so a reader that exits early kills it with SIGPIPE, the pipeline
@@ -186,7 +186,7 @@ jobs:
           set -euo pipefail
           [ -n "${UPLOAD_URL}" ] || { echo "::error::the SIDELOAD_UPLOAD_URL repo variable is not set; it must be the full URL of the APK on the sideload file server"; exit 1; }
           cd /tmp/repo
-          apk=app/build/outputs/apk/release/app-release.apk
+          apk=androidApp/build/outputs/apk/release/androidApp-release.apk
           staging="${UPLOAD_URL}.upload"
           want=$(stat -c %s "$apk")
           code=$(curl -sS -o /dev/null -w '%{http_code}' -T "$apk" "$staging")
@@ -209,7 +209,7 @@ jobs:
         run: |
           set -euo pipefail
           cd /tmp/repo
-          apk=app/build/outputs/apk/release/app-release.apk
+          apk=androidApp/build/outputs/apk/release/androidApp-release.apk
           api="${GITHUB_SERVER_URL}/api/v1/repos/${GITHUB_REPOSITORY}"
 
           tag="v${VERSION_CODE}"

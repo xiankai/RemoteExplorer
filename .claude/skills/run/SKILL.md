@@ -88,7 +88,7 @@ share instead.
 until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 5; done
 ```
 
-**It must be arm64.** The bundled FFmpeg under `app/src/main/cpp/ffmpeg/lib` ships
+**It must be arm64.** The bundled FFmpeg under `androidApp/src/main/cpp/ffmpeg/lib` ships
 `arm64-v8a` only, so an x86_64 emulator installs fine and then dies on
 `System.loadLibrary("ffmpeg")`. `dev-run.sh` checks the ABI and refuses early.
 

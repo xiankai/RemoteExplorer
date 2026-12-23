@@ -171,7 +171,7 @@ jobs:
           echo "::endgroup::"
 
           echo "::group::unit tests and lint"
-          tasks=(testDebugUnitTest lintDebug)
+          tasks=(testDebugUnitTest :shared:testAndroidHostTest lintDebug :shared:lintAndroidMain)
           [ "${EVENT}" = push ] && tasks+=(mergeExtDexRelease)
           ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process --continue -Prex.skipNative "${tasks[@]}" || failed=1
           echo "::endgroup::"
@@ -198,8 +198,10 @@ jobs:
         if: failure()
         run: |
           set -euo pipefail
-          report=/tmp/repo/app/build/reports/lint-results-debug.txt
-          [ -f "$report" ] && tail -100 "$report" || echo "no lint report produced"
+          cd /tmp/repo
+          for report in androidApp/build/reports/lint-results-debug.txt shared/build/reports/lint-results-androidMain.txt; do
+            [ -f "$report" ] && tail -100 "$report" || echo "no $report produced"
+          done
 
   checks:
     needs: checks-local

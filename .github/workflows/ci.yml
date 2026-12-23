@@ -33,7 +33,7 @@ jobs:
           echo "::endgroup::"
 
           echo "::group::unit tests and lint"
-          ./gradlew --no-daemon --continue -Prex.skipNative testDebugUnitTest lintDebug || failed=1
+          ./gradlew --no-daemon --continue -Prex.skipNative testDebugUnitTest :shared:testAndroidHostTest lintDebug :shared:lintAndroidMain || failed=1
           echo "::endgroup::"
 
           exit "$failed"
@@ -43,5 +43,6 @@ jobs:
       - name: Lint report on failure
         if: failure()
         run: |
-          report=app/build/reports/lint-results-debug.txt
-          if [ -f "$report" ]; then tail -100 "$report"; else echo "no lint report produced"; fi
+          for report in androidApp/build/reports/lint-results-debug.txt shared/build/reports/lint-results-androidMain.txt; do
+            if [ -f "$report" ]; then tail -100 "$report"; else echo "no $report produced"; fi
+          done

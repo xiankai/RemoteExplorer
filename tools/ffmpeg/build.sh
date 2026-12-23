@@ -7,7 +7,7 @@ NDK_VERSION=27.2.12479018
 API_LEVEL=35
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
-dest="$repo_root/app/src/main/cpp/ffmpeg"
+dest="$repo_root/androidApp/src/main/cpp/ffmpeg"
 work="${FFMPEG_WORK_DIR:-$repo_root/build/ffmpeg}"
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 [ -n "$sdk" ] || { echo "set ANDROID_HOME to an SDK with NDK $NDK_VERSION" >&2; exit 1; }
