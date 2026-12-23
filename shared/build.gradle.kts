@@ -104,6 +104,9 @@ kotlin {
                 implementation(libs.sqlite.bundled)
             }
         }
+        iosTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)
             implementation(libs.kotlinx.coroutines.test)

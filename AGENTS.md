@@ -1,6 +1,6 @@
 # Remote Explorer
 
-An Android SMB/CIFS browser aimed at media: save Samba connections, browse folders as a
+An Android and iOS SMB/CIFS browser aimed at media: save Samba connections, browse folders as a
 gallery, get thumbnails for images and video, swipe through images, hand other file types to
 external apps, and browse by tags from gallery-dl's rolled-up index on the share.
 
@@ -19,7 +19,7 @@ code as deliberate but undocumented — several oddities below turned out to be 
 
 ## Architecture
 
-Two modules, Kotlin Multiplatform + Compose Multiplatform + Material3, manual DI, roughly
+Two Gradle modules and an Xcode host, Kotlin Multiplatform + Compose Multiplatform + Material3, manual DI, roughly
 clean-architecture (#141):
 
 - **`:shared`** holds everything portable in `commonMain`: UI, view models, repositories, Room
@@ -27,11 +27,14 @@ clean-architecture (#141):
   Keystore, WorkManager, the thumbnail decoders and the Jetty engine.
 - **`:androidApp`** is `MainActivity`, the manifest, launcher resources, signing, Sentry's
   plugin and the FFmpeg native build, which the multiplatform library plugin cannot do.
+- **`iosApp/`** is the Xcode project. Its build runs Gradle for the `Shared` framework, and its
+  Swift supplies what Kotlin cannot reach: SMB through AMSMB2 (`SmbConnector`) and the
+  credential key in the Keychain (`KeychainCredentialCipher`).
 
 Common code reaches the platform through `AppPlatform` (`AppGraph.kt`), which hands over whole
 services, and through small `expect` functions in `utils/`, `data/` and `ui/platform/`. Nothing
-in `commonMain` may name `java.*` or `android.*`; with only an Android target the compiler does
-not catch it.
+in `commonMain` may name `java.*` or `android.*`; `:shared:compileKotlinIosSimulatorArm64` is what catches it,
+on a Mac only, because CI runs on Linux.
 
 ```
 MainActivity ── AppGraph (hand-wired DI, commonMain) ── AppPlatform (AndroidPlatform)
@@ -42,6 +45,13 @@ MainActivity ── AppGraph (hand-wired DI, commonMain) ── AppPlatform (And
                                             └ LocalFileDataSource (java.io.File)
                      LocalDatabaseDataSource (Room v28)
 ```
+
+**iOS supports SMB shares only.** `supportsLocalFolders` is false there, which hides the
+local-folder connection type, pairing, the thumbnail cache location and the "SD card or NAS"
+toggle; `NoLocalRoots` stands in for the local source. The loopback server runs on Ktor's CIO
+engine, so Sketch and the in-app AVPlayer read the same URLs as on Android. Containers
+AVFoundation cannot open (AVI, MKV) keep the placeholder icon. There is no signing setup: it is
+built for the simulator, and only tried there.
 
 **Two kinds of connection.** A `Connection` is an SMB share or, with `type = LOCAL`, a folder
 on the device itself — a Syncthing'd copy of a share (#51). Both get a `connectionId`, so every
@@ -151,6 +161,9 @@ tools/dev-seed-connection.sh                                                # on
 tools/dev-run.sh --shot /tmp/app.png                                        # every change
 ```
 
+On iOS, `tools/ios-run.sh --shot /tmp/app.png` does the same in a simulator. The first build
+takes several minutes, later ones under one. Reach the fixture at `127.0.0.1`, port 1445.
+
 `.claude/skills/run/SKILL.md` carries the detail. A green build proves nothing about this
 app — read the screenshot.
 
@@ -214,6 +227,9 @@ Requires: JDK 21, SDK 37, NDK 27.2.12479018, cmake 3.22.1, and an **arm64** devi
   `tools/bench/thumbnails.sh --cache-dir`. A harness that assumes `cache/thumbnails` clears
   nothing, passes its own "cache is empty" check, and then measures cache hits as if they
   were work.
+- **Never pass a suspend call as an argument to an Objective-C subclass's constructor.**
+  Kotlin/Native 2.4.21 crashes at link time ("Expected a constructor call"), long after the
+  compile passed. Call it first, then construct from a plain function (`presentPlayer`).
 - **DAO functions are `suspend` or return a `Flow`.** Room refuses a blocking one in
   `commonMain` as soon as a non-Android target exists.
 - **Room schema directories are named after the database CLASS**, e.g.

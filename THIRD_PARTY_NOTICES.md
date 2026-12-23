@@ -28,3 +28,10 @@ libraries for `arm64-v8a` with Android NDK 27.2.12479018 and these configure fla
 
 The libraries are loaded as separate shared objects, so they can be replaced with a
 modified build of the same FFmpeg version.
+
+## AMSMB2 and libsmb2
+
+The iOS app links [AMSMB2](https://github.com/amosavian/AMSMB2) 4.0.3, which includes
+[libsmb2](https://github.com/sahlberg/libsmb2), to read SMB shares. Both are licensed under the
+GNU Lesser General Public License, version 2.1. They are fetched unmodified by Swift Package
+Manager at the version pinned in `iosApp/RemoteExplorer.xcodeproj`.
