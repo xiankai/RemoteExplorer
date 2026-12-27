@@ -9,10 +9,11 @@ private val SITE_NAMES = mapOf(
     "pixiv.net" to "pixiv",
     "patreon.com" to "Patreon",
     "booth.pm" to "BOOTH",
-    "exhentai.org" to "ExHentai",
     "e-hentai.org" to "E-Hentai",
     "nhentai.net" to "nhentai",
 )
+
+private val PUBLIC_HOSTS = mapOf("exhentai.org" to "e-hentai.org")
 
 fun sourcePages(link: SourceLink?): List<SourcePage> {
     val own = link?.url?.let { sourcePage(it, "Open original") }
@@ -27,5 +28,7 @@ private fun sourcePage(url: String, label: String): SourcePage? {
     val address = runCatching { URI(url) }.getOrNull() ?: return null
     if (address.scheme?.lowercase() !in setOf("http", "https")) return null
     val host = address.host?.lowercase()?.removePrefix("www.") ?: return null
-    return SourcePage(url, SITE_NAMES[host] ?: host, label)
+    val publicHost = PUBLIC_HOSTS[host] ?: return SourcePage(url, SITE_NAMES[host] ?: host, label)
+    val publicUrl = url.replaceFirst(address.host, publicHost)
+    return SourcePage(publicUrl, SITE_NAMES[publicHost] ?: publicHost, label)
 }
