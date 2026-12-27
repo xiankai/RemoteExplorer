@@ -8,6 +8,7 @@ class SourcePagesTest {
 
     private val pixiv = "https://www.pixiv.net/artworks/1"
     private val exhentai = "https://exhentai.org/g/1/abc/"
+    private val eHentai = "https://e-hentai.org/g/1/abc/"
 
     private fun pages(url: String?, original: String? = null) =
         sourcePages(SourceLink(1, "g/one", "", url, original)).map { Triple(it.label, it.site, it.url) }
@@ -22,7 +23,7 @@ class SourcePagesTest {
         assertEquals(
             listOf(
                 Triple("Open original", "pixiv", pixiv),
-                Triple("Open this copy's page", "ExHentai", exhentai),
+                Triple("Open this copy's page", "E-Hentai", eHentai),
             ),
             pages(exhentai, original = pixiv),
         )
@@ -40,6 +41,18 @@ class SourcePagesTest {
     @Test
     fun `an original that is the same page is offered once`() {
         assertEquals(listOf(Triple("Open original", "pixiv", pixiv)), pages(pixiv, original = pixiv))
+    }
+
+    @Test
+    fun `an ExHentai page opens on E-Hentai, which loads without a login`() {
+        listOf(exhentai, "https://www.exhentai.org/g/1/abc/", "https://EXHENTAI.org/g/1/abc/").forEach {
+            assertEquals(listOf(Triple("Open original", "E-Hentai", eHentai)), pages(it))
+        }
+    }
+
+    @Test
+    fun `an original and a copy that are one gallery on both hosts are offered once`() {
+        assertEquals(listOf(Triple("Open original", "E-Hentai", eHentai)), pages(exhentai, original = eHentai))
     }
 
     @Test
