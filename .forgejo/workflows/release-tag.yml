@@ -34,6 +34,11 @@ jobs:
               echo "Only Markdown changed since $previous; no release."
               exit 0
             fi
+            commits=$(git log --no-merges --format='%ae %s' "$previous..$head")
+            if [ "$GITHUB_EVENT_NAME" = push ] && ! grep -qv '^renovate@' <<<"$commits" && ! grep -qF '[SECURITY]' <<<"$commits"; then
+              echo "Only dependency updates since $previous; they go out with the next release."
+              exit 0
+            fi
           fi
           tag="release-$(git log -1 --format=%ct "$head")"
           git tag "$tag" "$head"
